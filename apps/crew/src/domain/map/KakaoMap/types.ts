@@ -8,13 +8,19 @@ export interface PinPlace {
   longitude: number;
 }
 
-interface MapPosition {
+export interface MapPosition {
   getLat(): number;
   getLng(): number;
 }
 
 export interface MapInstance {
   panTo(position: MapPosition): void;
+}
+
+// 카카오 장소 검색 결과는 좌표를 문자열로 내려줘요. (x: 경도, y: 위도)
+interface KeywordSearchResult {
+  x: string;
+  y: string;
 }
 
 declare global {
@@ -31,6 +37,16 @@ declare global {
           clickable: boolean;
           yAnchor: number;
         }) => { setMap(map: MapInstance | null): void };
+        services: {
+          Places: new () => {
+            keywordSearch(
+              keyword: string,
+              callback: (results: KeywordSearchResult[], status: string) => void,
+              options: { category_group_code: string },
+            ): void;
+          };
+          Status: { OK: string };
+        };
       };
     };
   }

@@ -1,9 +1,11 @@
+import { useStationKeywordParams } from '@hook/queryString/custom';
 import { ErrorBoundary, useErrorBoundary } from '@suspensive/react';
 import Script from 'next/script';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { styled } from 'stitches.config';
 
 import PlacePin from './PlacePin';
+import { searchStationPosition } from './searchStationPosition';
 import type { MapInstance, PinPlace } from './types';
 
 interface KakaoMapProps {
@@ -19,6 +21,25 @@ function KakaoMapView({ places, selectedPlaceId, onSelectPlace }: KakaoMapProps)
   const [map, setMap] = useState<MapInstance | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const { setError } = useErrorBoundary();
+  const { value: stationKeyword } = useStationKeywordParams();
+
+  useEffect(
+    function moveCenterToSearchedStation() {
+      if (!map || !stationKeyword) return;
+
+      // 검색 응답은 요청한 순서대로 오지 않을 수 있어서 마지막 검색어의 응답만 지도에 반영해요.
+      let isLatestSearch = true;
+
+      void searchStationPosition(stationKeyword).then((position) => {
+        if (isLatestSearch && position) map.panTo(position);
+      });
+
+      return () => {
+        isLatestSearch = false;
+      };
+    },
+    [map, stationKeyword],
+  );
 
   if (!appKey) throw new Error('카카오맵 JavaScript 키가 설정되지 않았어요.');
 
@@ -57,7 +78,7 @@ function KakaoMapView({ places, selectedPlaceId, onSelectPlace }: KakaoMapProps)
         ))}
       <Script
         id='kakao-maps-sdk'
-        src={`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${appKey}&autoload=false`}
+        src={`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${appKey}&autoload=false&libraries=services`}
         onReady={() => void initializeMap().catch(handleMapError)}
         onError={handleMapError}
       />
