@@ -1,4 +1,5 @@
 import { useStationKeywordParams } from '@hook/queryString/custom';
+import { colors, radius, spacing } from '@sopt-mds/design-tokens';
 import { ErrorBoundary, useErrorBoundary } from '@suspensive/react';
 import Script from 'next/script';
 import { useEffect, useRef, useState } from 'react';
@@ -95,6 +96,15 @@ export default function KakaoMap(props: KakaoMapProps) {
 }
 
 const SMap = styled('div', {
-  height: '320px',
-  mt: '$16',
+  'height': '480px',
+  'marginTop': spacing.s24,
+  'border': `2px solid ${colors.stroke.neutral.defaultFocused}`,
+  'borderRadius': radius.r8,
+  'overflow': 'hidden',
+
+  '@mobile': {
+    height: '240px',
+    marginTop: spacing.s16,
+    borderWidth: '1px',
+  },
 });

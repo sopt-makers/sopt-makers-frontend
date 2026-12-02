@@ -2,7 +2,7 @@ import AccommodationPin from '@assets/svg/map-pin/accommodation.svg?rect';
 import CafePin from '@assets/svg/map-pin/cafe.svg?rect';
 import OtherPin from '@assets/svg/map-pin/other.svg?rect';
 import RestaurantPin from '@assets/svg/map-pin/restaurant.svg?rect';
-import { colors, typography } from '@sopt-mds/design-tokens';
+import { colors, spacing, typography } from '@sopt-mds/design-tokens';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { styled } from 'stitches.config';
@@ -75,7 +75,7 @@ const SPin = styled('button', {
   'background': 'transparent',
   'cursor': 'pointer',
   '&[aria-pressed="true"] svg': {
-    transform: 'scale(1.25)',
+    transform: 'scale(1.2)',
     transformOrigin: 'bottom center',
   },
   '&:focus-visible': {
@@ -84,12 +84,12 @@ const SPin = styled('button', {
 });
 
 const SPlaceName = styled('span', {
-  ...typography.label2,
+  ...typography.label3,
   position: 'absolute',
   top: '100%',
   left: '50%',
   transform: 'translateX(-50%)',
-  marginTop: '$4',
+  marginTop: spacing.s2,
   color: colors.base.gray900,
   whiteSpace: 'nowrap',
 });
