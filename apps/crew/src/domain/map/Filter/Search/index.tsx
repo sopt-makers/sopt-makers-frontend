@@ -10,16 +10,13 @@ function Search() {
   const searchQuery = String(router.query.search || '');
   const [inputValue, setInputValue] = useState(searchQuery);
 
-  if (!inputValue && searchQuery !== inputValue) {
-    deleteKey();
-  }
-
   return (
     <SSearchField
       placeholder='주변 지하철역을 검색해 보세요'
       value={inputValue}
       onChange={(e) => {
         setInputValue(e.target.value);
+        if (!e.target.value) deleteKey();
       }}
       onSubmit={() => {
         setStationKeyword(inputValue);
