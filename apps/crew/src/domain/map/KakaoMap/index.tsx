@@ -4,10 +4,10 @@ import { useRef, useState } from 'react';
 import { styled } from 'stitches.config';
 
 import PlacePin from './PlacePin';
-import type { MapInstance, MarkerPlace } from './types';
+import type { MapInstance, PinPlace } from './types';
 
 interface KakaoMapProps {
-  places?: readonly MarkerPlace[];
+  places?: readonly PinPlace[];
   selectedPlaceId?: number;
   onSelectPlace?: (placeId: number) => void;
 }

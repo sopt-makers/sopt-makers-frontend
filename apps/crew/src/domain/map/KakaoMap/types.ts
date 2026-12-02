@@ -1,6 +1,9 @@
-export interface MarkerPlace {
+import type { ServerCategory } from '@api/map/constant';
+
+export interface PinPlace {
   id: number;
   placeName: string;
+  category: ServerCategory;
   latitude: number;
   longitude: number;
 }
@@ -11,7 +14,7 @@ interface MapPosition {
 }
 
 export interface MapInstance {
-  getCenter(): MapPosition;
+  panTo(position: MapPosition): void;
 }
 
 declare global {
@@ -26,6 +29,7 @@ declare global {
           position: MapPosition;
           content: HTMLElement;
           clickable: boolean;
+          yAnchor: number;
         }) => { setMap(map: MapInstance | null): void };
       };
     };
