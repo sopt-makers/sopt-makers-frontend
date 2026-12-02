@@ -20,6 +20,9 @@ const PIN_ICONS = {
 // 핀의 뾰족한 끝이 좌표를 가리키도록 맨 아래를 맞춰요.
 const PIN_TIP_Y_ANCHOR = 1;
 
+const SELECTED_PIN_MAP_LEVEL = 3;
+const ZOOM_ANIMATION_DURATION_MS = 400;
+
 interface PlacePinProps {
   map: MapInstance;
   place: PinPlace;
@@ -52,7 +55,24 @@ export default function PlacePin({ map, place, isSelected, onSelect }: PlacePinP
 
   function handlePinClick() {
     const maps = window.kakao?.maps;
-    if (maps) map.panTo(new maps.LatLng(latitude, longitude));
+    if (maps) {
+      const position = new maps.LatLng(latitude, longitude);
+
+      if (map.getLevel() === SELECTED_PIN_MAP_LEVEL) {
+        map.panTo(position);
+      } else {
+        const panToPinAfterZoom = () => {
+          maps.event.removeListener(map, 'idle', panToPinAfterZoom);
+          map.panTo(position);
+        };
+
+        maps.event.addListener(map, 'idle', panToPinAfterZoom);
+        map.setLevel(SELECTED_PIN_MAP_LEVEL, {
+          anchor: position,
+          animate: { duration: ZOOM_ANIMATION_DURATION_MS },
+        });
+      }
+    }
     onSelect(id);
   }
 

@@ -15,6 +15,8 @@ export interface MapPosition {
 
 export interface MapInstance {
   panTo(position: MapPosition): void;
+  getLevel(): number;
+  setLevel(level: number, options?: { anchor?: MapPosition; animate?: { duration: number } }): void;
 }
 
 // 카카오 장소 검색 결과는 좌표를 문자열로 내려줘요. (x: 경도, y: 위도)
@@ -37,6 +39,10 @@ declare global {
           clickable: boolean;
           yAnchor: number;
         }) => { setMap(map: MapInstance | null): void };
+        event: {
+          addListener(target: MapInstance, type: 'idle', handler: () => void): void;
+          removeListener(target: MapInstance, type: 'idle', handler: () => void): void;
+        };
         services: {
           Places: new () => {
             keywordSearch(
