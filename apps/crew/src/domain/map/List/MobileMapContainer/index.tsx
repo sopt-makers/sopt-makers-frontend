@@ -1,5 +1,6 @@
 import { useMapListInfiniteQueryOption } from '@api/map/query';
 import Filter from '@domain/map/Filter';
+import KakaoMap from '@domain/map/KakaoMap';
 import { useInfiniteScroll } from '@hook/useInfiniteScroll';
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
 
@@ -16,6 +17,7 @@ const MobileMapContainer = () => {
   return (
     <>
       <Filter placeCount={totalCount} />
+      <KakaoMap />
       <MapList mapList={allMaps} />
 
       <div ref={ref} style={{ height: 20 }} />

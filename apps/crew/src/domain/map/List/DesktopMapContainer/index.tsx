@@ -1,5 +1,6 @@
 import { useMapListQueryOption } from '@api/map/query';
 import Filter from '@domain/map/Filter';
+import KakaoMap from '@domain/map/KakaoMap';
 import Pagination from '@domain/map/Pagination';
 import { usePageParams } from '@hook/queryString/custom';
 import { useSuspenseQuery } from '@tanstack/react-query';
@@ -14,6 +15,7 @@ const DesktopMapContainer = () => {
   return (
     <>
       <Filter placeCount={mapList.meta.itemCount} />
+      <KakaoMap />
       <MapList mapList={mapList.soptMaps} />
 
       <SPageWrapper>
