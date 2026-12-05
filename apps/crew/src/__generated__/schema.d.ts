@@ -4234,129 +4234,128 @@ export interface components {
       soptMaps: components['schemas']['SoptMapListResponseDto'][];
       meta: components['schemas']['PageMetaDto'];
     };
-    /** @description 솝맵 목록 */
+    /** @description 솝맵 목록 아이템 */
     SoptMapListResponseDto: {
       /**
        * Format: int64
        * @description 솝맵 ID
        * @example 1
        */
-      id?: number;
+      id: number;
       /**
        * @description 장소 이름
        * @example 온더플랜
        */
-      placeName?: string;
+      placeName: string;
       /**
-       * @description 한줄 소개
+       * @description 한줄 소개 (숙소는 null)
        * @example 장소 너무 좋아요
        */
-      description?: string;
+      description: string | null;
       /**
        * @description 장소 태그
        * @example [
-       *   "FOOD",
        *   "CAFE"
        * ]
        */
-      mapTags?: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
+      mapTags: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
       /**
-       * @description 주변 지하철역 이름
+       * @description 주변 지하철역 이름 (없으면 빈 배열)
        * @example [
        *   "강남역",
        *   "건대입구역"
        * ]
        */
-      subwayStationNames?: string[];
+      subwayStationNames: string[];
       /**
        * Format: int64
        * @description 추천 수
        * @example 5
        */
-      recommendCount?: number;
+      recommendCount: number;
       /**
        * @description 현재 유저의 추천 여부
        * @example true
        */
-      isRecommended?: boolean;
+      isRecommended: boolean;
       /**
        * @description kakao 맵 링크
-       * @example https://~~~
+       * @example https://place.map.kakao.com/123
        */
-      kakaoLink?: string;
+      kakaoLink: string | null;
       /**
-       * @description naver 맵 링크
-       * @example https://~~~
+       * @description naver 맵 링크 (기존 데이터)
+       * @example https://naver.me/xxxx
        */
-      naverLink?: string;
+      naverLink: string | null;
       /**
-       * @description 장소 등록한 사람의 이름
+       * @description 장소 등록한 사람의 이름 (탈퇴 등으로 조회되지 않으면 null)
        * @example 김효준
        */
-      creatorName?: string;
+      creatorName: string | null;
       /**
        * @description 내가 등록했는지
        * @example false
        */
-      isCreator?: boolean;
+      isCreator: boolean;
       /**
-       * @description 좋았어요 (숙소)
+       * @description 좋았어요 (숙소 외 null)
        * @example 가격이 저렴하고 인프라가 좋아요
        */
-      goodPoint?: string;
+      goodPoint: string | null;
       /**
-       * @description 아쉬웠어요 (숙소)
+       * @description 아쉬웠어요 (숙소 외 null)
        * @example 2층 층고가 낮아요
        */
-      badPoint?: string;
+      badPoint: string | null;
       /**
        * Format: int32
-       * @description 실제 숙박 인원 (숙소)
+       * @description 실제 숙박 인원 (숙소 외 또는 미입력 시 null)
        * @example 13
        */
-      capacity?: number;
+      capacity: number | null;
       /**
        * Format: int64
-       * @description 숙박비 총액 (숙소)
+       * @description 숙박비 총액 (숙소 외 또는 미입력 시 null)
        * @example 4600000
        */
-      totalPrice?: number;
+      totalPrice: number | null;
       /**
        * Format: int32
-       * @description 숙박 일수 (숙소)
+       * @description 숙박 일수 (숙소 외 또는 미입력 시 null)
        * @example 13
        */
-      nights?: number;
+      nights: number | null;
       /**
-       * @description 예약 사이트 링크 (숙소)
+       * @description 예약 사이트 링크 (숙소 외 null)
        * @example https://www.airbnb.co.kr/rooms/123
        */
-      reservationLink?: string;
+      reservationLink: string | null;
       /**
-       * @description 도로명주소
-       * @example 서울 마포구 동교로 156-12
+       * @description 도로명주소 (기존 데이터는 null)
+       * @example 서울특별시 마포구 동교로 156-12
        */
-      roadAddress?: string;
+      roadAddress: string | null;
       /**
        * @description 상세주소
        * @example 3층
        */
-      detailAddress?: string;
+      detailAddress: string | null;
       /**
        * @description 장소 검색에서 선택한 장소명
        * @example 홍대 파티룸 포텐하우스
        */
-      kakaoPlaceName?: string;
+      kakaoPlaceName: string | null;
       /**
        * @description 위도 (좌표 없으면 null)
        * @example 37.5571
        */
-      latitude?: number;
+      latitude: number | null;
       /**
        * @description 경도 (좌표 없으면 null)
        * @example 126.9245
        */
-      longitude?: number;
+      longitude: number | null;
     };
     /** @description 솝맵 상세조회 응답 Dto */
     SoptMapDetailResponseDto: {
@@ -4504,34 +4503,39 @@ export interface components {
        * @description 솝맵 ID
        * @example 997
        */
-      id?: number;
+      id: number;
+      /**
+       * @description 장소 이름 (마커 하단 표시용)
+       * @example 카페온더플랜
+       */
+      placeName: string;
       /**
        * @description 장소 태그 (핀 구분용)
        * @example [
        *   "CAFE"
        * ]
        */
-      mapTags?: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
+      mapTags: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
       /**
        * @description 위도
        * @example 37.5571
        */
-      latitude?: number;
+      latitude: number;
       /**
        * @description 경도
        * @example 126.9245
        */
-      longitude?: number;
+      longitude: number;
       /**
        * Format: int32
        * @description 같은 조건의 목록에서의 순번 (0부터 시작). 페이지 = order / take + 1
        * @example 23
        */
-      order?: number;
+      order: number;
     };
     /** @description 솝맵 지도 마커 조회 응답 Dto */
     SoptMapMarkersResponseDto: {
-      /** @description 좌표가 있는 장소의 마커 목록 (좌표 없는 장소는 제외) */
+      /** @description 좌표가 있는 장소의 마커 목록 (좌표 없는 장소는 제외, 없으면 빈 배열) */
       markers: components['schemas']['SoptMapMarkerDto'][];
     };
     SoptMapGiftResponse: {
