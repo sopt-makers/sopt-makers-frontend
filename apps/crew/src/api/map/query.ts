@@ -7,11 +7,11 @@ import {
 } from '@hook/queryString/custom';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
-import { getMapDetail, getMapEvent, getMapEventGift, getMapList, getSearchSubway } from '.';
+import { getMapDetail, getMapEvent, getMapEventGift, getMapList, getMapMarkers, getSearchSubway } from '.';
 import { SERVER_CATEGORY_MAP } from './constant';
 import { deserializeSoptMapData } from './deserialize';
 import MapQueryKey from './MapQueryKey';
-import type { GetMapDetail, GetMapEvent, GetMapEventGift, GetMapList } from './type';
+import type { GetMapDetail, GetMapEvent, GetMapEventGift, GetMapList, GetMapMarkers } from './type';
 
 export const useSearchSubwayQueryOption = (query: string) => {
   return queryOptions({
@@ -22,26 +22,27 @@ export const useSearchSubwayQueryOption = (query: string) => {
 
 type MapListRequest = NonNullable<GetMapList['request']>;
 
-const TAKES_PER_PAGE = 10;
+export const TAKES_PER_PAGE = 10;
 
-export const useMapListQueryOption = () => {
+export const getMapListPage = (order: number) => Math.floor(order / TAKES_PER_PAGE) + 1;
+
+export const useMapFilterParams = () => {
   const { value: categories } = useCategoriesParams();
   const { value: sortType } = useSortTypeParams();
   const { value: stationKeyword } = useStationKeywordParams();
-  const { value: page } = usePageParams();
 
-  const convertedCategories = categories?.map((kor) => SERVER_CATEGORY_MAP[kor]).filter(Boolean);
+  const convertedCategories = categories.map((kor) => SERVER_CATEGORY_MAP[kor]).filter(Boolean);
 
-  const params: MapListRequest = {
-    page: Number(page) || 1,
-    take: 10,
+  return {
     sortType: (sortType as MapListRequest['sortType']) ?? 'LATEST',
-    categories: convertedCategories?.length
+    categories: convertedCategories.length
       ? (convertedCategories.join(',') as unknown as MapListRequest['categories'])
       : undefined,
     stationKeyword: stationKeyword as MapListRequest['stationKeyword'],
   };
+};
 
+export const mapListQueryOption = (params: MapListRequest) => {
   return queryOptions<GetMapList['response']>({
     queryKey: MapQueryKey.list(params),
     queryFn: () => getMapList(params),
@@ -49,21 +50,25 @@ export const useMapListQueryOption = () => {
   });
 };
 
+export const useMapListQueryOption = () => {
+  const filterParams = useMapFilterParams();
+  const { value: page } = usePageParams();
+
+  return mapListQueryOption({ ...filterParams, page: Number(page) || 1, take: TAKES_PER_PAGE });
+};
+
+export const useMapMarkersQueryOption = () => {
+  const params = useMapFilterParams();
+
+  return queryOptions<GetMapMarkers['response']>({
+    queryKey: MapQueryKey.markers(params),
+    queryFn: () => getMapMarkers(params),
+  });
+};
+
 export const useMapListInfiniteQueryOption = () => {
-  const { value: categories } = useCategoriesParams();
-  const { value: sortType } = useSortTypeParams();
-  const { value: stationKeyword } = useStationKeywordParams();
-
-  const convertedCategories = categories?.map((kor) => SERVER_CATEGORY_MAP[kor]).filter(Boolean);
-
-  const baseParams: Omit<MapListRequest, 'page'> = {
-    take: TAKES_PER_PAGE,
-    sortType: (sortType as MapListRequest['sortType']) ?? 'LATEST',
-    categories: convertedCategories?.length
-      ? (convertedCategories.join(',') as unknown as MapListRequest['categories'])
-      : undefined,
-    stationKeyword: stationKeyword as MapListRequest['stationKeyword'],
-  };
+  const filterParams = useMapFilterParams();
+  const baseParams: Omit<MapListRequest, 'page'> = { ...filterParams, take: TAKES_PER_PAGE };
 
   return infiniteQueryOptions<GetMapList['response']>({
     queryKey: MapQueryKey.infiniteList(baseParams),

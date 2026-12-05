@@ -3,7 +3,7 @@ import CafePin from '@assets/svg/map-pin/cafe.svg?rect';
 import OtherPin from '@assets/svg/map-pin/other.svg?rect';
 import RestaurantPin from '@assets/svg/map-pin/restaurant.svg?rect';
 import { colors, spacing, typography } from '@sopt-mds/design-tokens';
-import { useEffect, useState } from 'react';
+import { type MouseEvent, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { styled } from 'stitches.config';
 
@@ -53,7 +53,13 @@ export default function PlacePin({ map, place, isSelected, onSelect }: PlacePinP
     [map, latitude, longitude, content],
   );
 
-  function handlePinClick() {
+  function handlePinClick(event: MouseEvent<HTMLButtonElement>) {
+    if (isSelected) {
+      event.currentTarget.focus({ preventScroll: true });
+      onSelect(id);
+      return;
+    }
+
     const maps = window.kakao?.maps;
     if (maps) {
       const position = new maps.LatLng(latitude, longitude);

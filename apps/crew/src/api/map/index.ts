@@ -4,6 +4,7 @@ import type {
   GetMapEvent,
   GetMapEventGift,
   GetMapList,
+  GetMapMarkers,
   GetSearchSubwayResponse,
   PostSoptMap,
   PutSoptMap,
@@ -27,6 +28,10 @@ export const putSoptMap = async (body: PutSoptMap['request'], soptMapId: number)
 
 export const getMapList = async (params: GetMapList['request']) => {
   return (await api.get<GetMapList['response']>('/api/v2/map', { params })).data;
+};
+
+export const getMapMarkers = async (params: GetMapMarkers['request']) => {
+  return (await api.get<GetMapMarkers['response']>('/api/v2/map/markers', { params })).data;
 };
 
 export const deleteMap = async (mapId: number) => {

@@ -17,11 +17,13 @@ import MobileMapCard from './MobileMapCard';
 
 interface MapCardProps {
   mapData: mapData;
+  selected?: boolean;
+  onSelect: () => void;
 }
 
 const NAVER_MAP_APP_URL_PREFIX = 'nmap://';
 
-const MapCard = ({ mapData }: MapCardProps) => {
+const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
   const { isMobile } = useDisplay();
   const { open, close } = useDialog();
   const { mutate: deleteMap } = useDeleteMapMutation();
@@ -50,9 +52,7 @@ const MapCard = ({ mapData }: MapCardProps) => {
       return;
     }
 
-    if (isMobileOS) {
-      window.location.href = targetUrl;
-    }
+    window.location.href = targetUrl;
   };
 
   const handleLinkMove = () => {
@@ -122,22 +122,32 @@ const MapCard = ({ mapData }: MapCardProps) => {
     open(dialogOption);
   };
 
+  const handleReservationClick = () => {
+    handleOpenUrl(mapData.reservationLink);
+  };
+
   return (
-    <CardWrapper>
+    <CardWrapper id={`map-place-${mapData.id}`}>
       {isMobile ? (
         <MobileMapCard
           mapData={mapData}
+          selected={selected}
+          onSelect={onSelect}
           onDelete={handleDeleteModalOpen}
           onEdit={handleEdit}
           onLinkClick={handleLinkModalOpen}
+          onReservationClick={handleReservationClick}
           onRecommendClick={handleRecommendClick}
         />
       ) : (
         <DesktopMapCard
           mapData={mapData}
+          selected={selected}
+          onSelect={onSelect}
           onDelete={handleDeleteModalOpen}
           onEdit={handleEdit}
           onLinkClick={handleLinkModalOpen}
+          onReservationClick={handleReservationClick}
           onRecommendClick={handleRecommendClick}
         />
       )}
