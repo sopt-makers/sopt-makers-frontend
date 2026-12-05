@@ -10,13 +10,7 @@ import Filter from '@domain/map/Filter';
 import KakaoMap from '@domain/map/KakaoMap';
 import { toPinPlaces } from '@domain/map/KakaoMap/toPinPlaces';
 import { useInfiniteScroll } from '@hook/useInfiniteScroll';
-import {
-  usePrefetchQuery,
-  useQuery,
-  useQueryClient,
-  useSuspenseInfiniteQuery,
-  useSuspenseQuery,
-} from '@tanstack/react-query';
+import { usePrefetchQuery, useQuery, useQueryClient, useSuspenseInfiniteQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -28,9 +22,7 @@ const MobileMapContainer = () => {
   const markersQueryOption = useMapMarkersQueryOption();
   usePrefetchQuery(markersQueryOption);
   const { data, fetchNextPage, hasNextPage } = useSuspenseInfiniteQuery(useMapListInfiniteQueryOption());
-  const {
-    data: { markers },
-  } = useSuspenseQuery(markersQueryOption);
+  const markers = useQuery(markersQueryOption).data?.markers ?? [];
   const [selection, setSelection] = useState<{ placeId: number; highlightCard: boolean }>();
   const [pinnedPlaceId, setPinnedPlaceId] = useState<number>();
   const latestPinRequestId = useRef<number>();

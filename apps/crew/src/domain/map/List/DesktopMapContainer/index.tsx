@@ -4,7 +4,7 @@ import KakaoMap from '@domain/map/KakaoMap';
 import { toPinPlaces } from '@domain/map/KakaoMap/toPinPlaces';
 import Pagination from '@domain/map/Pagination';
 import { usePageParams } from '@hook/queryString/custom';
-import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { styled } from 'stitches.config';
 
@@ -20,9 +20,7 @@ const DesktopMapContainer = () => {
   const markersQueryOption = useMapMarkersQueryOption();
   usePrefetchQuery(markersQueryOption);
   const { data: mapList } = useSuspenseQuery(useMapListQueryOption());
-  const {
-    data: { markers },
-  } = useSuspenseQuery(markersQueryOption);
+  const markers = useQuery(markersQueryOption).data?.markers ?? [];
   const { value: page, setValue: setPage } = usePageParams();
   const [selectedPlaceId, setSelectedPlaceId] = useState<number>();
   const pendingScrollPlaceId = useRef<number>();

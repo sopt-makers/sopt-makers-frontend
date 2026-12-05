@@ -69,7 +69,10 @@ export const useRecommendMapMutation = () => {
     mutationFn: (mapId: number) => putMapRecommendation(mapId),
 
     onMutate: async (targetMapId) => {
-      await queryClient.cancelQueries({ queryKey: MapQueryKey.all() });
+      await queryClient.cancelQueries({
+        queryKey: MapQueryKey.all(),
+        predicate: ({ queryKey }) => !queryKey.includes('markers'),
+      });
 
       const previousData = queryClient.getQueriesData({
         queryKey: MapQueryKey.all(),
