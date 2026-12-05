@@ -13,7 +13,7 @@ export function formatStaySummary({ capacity, nights, totalPrice }: mapData) {
 }
 
 export function ReviewItems({ mapData }: { mapData: mapData }) {
-  if (mapData.mapTags?.includes('ACCOMMODATION')) {
+  if (mapData.mapTags.includes('ACCOMMODATION')) {
     return (
       <>
         <dt>좋아요</dt>

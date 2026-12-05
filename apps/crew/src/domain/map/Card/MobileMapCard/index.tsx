@@ -65,12 +65,12 @@ const MobileMapCard = ({
         <SSummary>
           <SHeading>
             {mapData.isCreator && <Tag size='small'>내가 등록한 장소</Tag>}
-            {mapData.mapTags?.map((tag) => (
+            {mapData.mapTags.map((tag) => (
               // TODO: MapTag가 한개만 들어갈텐데 mapTags로 되어있는 이유 확인 해봐야됨. 폼으로는 한개만 보냄.
               <MapTag key={tag} tag={tag} size='small' />
             ))}
             <strong>{mapData.placeName}</strong>
-            <SSubwayStation>{mapData.subwayStationNames?.join(', ')}</SSubwayStation>
+            <SSubwayStation>{mapData.subwayStationNames.join(', ')}</SSubwayStation>
           </SHeading>
           {staySummary && <p>{staySummary}</p>}
         </SSummary>
@@ -85,7 +85,7 @@ const MobileMapCard = ({
             aria-label='나도 추천해요'
             selected={mapData.isRecommended}
             count={mapData.recommendCount || undefined}
-            onClick={() => onRecommendClick(mapData.id ?? 0)}
+            onClick={() => onRecommendClick(mapData.id)}
           />
         </SRecommendButtonWrapper>
 

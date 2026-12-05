@@ -16,10 +16,8 @@ const MapList = ({ mapList, selectedPlaceId, onSelectPlace }: MapListProps) => {
         <MapCard
           key={mapData.id}
           mapData={mapData}
-          selected={mapData.id !== undefined && mapData.id === selectedPlaceId}
-          onSelect={() => {
-            if (mapData.id !== undefined) onSelectPlace(mapData.id);
-          }}
+          selected={mapData.id === selectedPlaceId}
+          onSelect={() => onSelectPlace(mapData.id)}
         />
       ))}
     </SCardWrapper>

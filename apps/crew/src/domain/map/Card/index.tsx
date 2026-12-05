@@ -1,11 +1,9 @@
-import MapQueryKey from '@api/map/MapQueryKey';
 import { useDeleteMapMutation, useRecommendMapMutation } from '@api/map/mutation';
 import type { mapData } from '@api/map/type';
 import { useDisplay } from '@hook/useDisplay';
 import { usePlatform } from '@hook/usePlatform';
 import type { DialogOptionType } from '@sopt-makers/ui';
 import { useDialog } from '@sopt-makers/ui';
-import { useQueryClient } from '@tanstack/react-query';
 import router from 'next/router';
 import { useRef } from 'react';
 import { styled } from 'stitches.config';
@@ -31,7 +29,6 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
   const { isMobileOS } = usePlatform();
 
   const selectedLinkRef = useRef<MapLinkKey | null>(null);
-  const queryClient = useQueryClient();
 
   const handleRecommendClick = (mapId: number) => {
     recommendMap(mapId);
@@ -41,7 +38,7 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
     selectedLinkRef.current = link;
   };
 
-  const handleOpenUrl = (url: string | undefined) => {
+  const handleOpenUrl = (url: string | null) => {
     if (!url) return;
 
     let targetUrl = url;
@@ -58,7 +55,7 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
   const handleLinkMove = () => {
     const selectedKey = selectedLinkRef.current;
 
-    if (!selectedKey || !mapData) {
+    if (!selectedKey) {
       close();
       return;
     }
@@ -76,12 +73,6 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
         cancelButtonText: '취소',
         approveButtonText: '삭제하기',
         onApprove: () => {
-          if (!mapData?.id) {
-            queryClient.invalidateQueries({ queryKey: MapQueryKey.all() });
-            close();
-            return;
-          }
-
           deleteMap(mapData.id);
           close();
         },
@@ -95,8 +86,8 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
   };
 
   const handleLinkModalOpen = () => {
-    const hasNaverLink = !!mapData?.naverLink;
-    const hasKakaoLink = !!mapData?.kakaoLink;
+    const hasNaverLink = !!mapData.naverLink;
+    const hasKakaoLink = !!mapData.kakaoLink;
 
     if (!hasNaverLink && !hasKakaoLink) {
       return;

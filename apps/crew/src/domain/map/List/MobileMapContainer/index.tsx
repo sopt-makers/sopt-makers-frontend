@@ -75,7 +75,7 @@ const MobileMapContainer = () => {
   return (
     <>
       <Filter placeCount={totalCount} />
-      <KakaoMap places={toPinPlaces(markers, places)} selectedPlaceId={selection?.placeId} onSelectPlace={selectPin} />
+      <KakaoMap places={toPinPlaces(markers)} selectedPlaceId={selection?.placeId} onSelectPlace={selectPin} />
       <MapList
         mapList={places}
         selectedPlaceId={selection?.highlightCard ? selection.placeId : undefined}

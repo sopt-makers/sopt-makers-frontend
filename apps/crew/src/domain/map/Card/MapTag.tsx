@@ -4,7 +4,7 @@ import { colors } from '@sopt-mds/design-tokens';
 import { Tag } from '@sopt-mds/ui';
 import { styled } from 'stitches.config';
 
-type MapTagType = NonNullable<mapData['mapTags']>[number];
+type MapTagType = mapData['mapTags'][number];
 
 interface MapTagProps {
   tag: MapTagType;

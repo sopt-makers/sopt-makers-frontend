@@ -42,11 +42,11 @@ const DesktopMapCard = ({
         <SSummary>
           <SHeading>
             {mapData.isCreator && <Tag>내가 등록한 장소</Tag>}
-            {mapData.mapTags?.map((tag) => (
+            {mapData.mapTags.map((tag) => (
               <MapTag key={tag} tag={tag} size='medium' />
             ))}
             <strong>{mapData.placeName}</strong>
-            <SSubwayStation>{mapData.subwayStationNames?.join(', ')}</SSubwayStation>
+            <SSubwayStation>{mapData.subwayStationNames.join(', ')}</SSubwayStation>
           </SHeading>
           {staySummary && <p>{staySummary}</p>}
         </SSummary>
@@ -83,7 +83,7 @@ const DesktopMapCard = ({
             leftAddon={<IconThumbsUpOutlined />}
             selected={mapData.isRecommended}
             count={mapData.recommendCount || undefined}
-            onClick={() => onRecommendClick(mapData.id ?? 0)}
+            onClick={() => onRecommendClick(mapData.id)}
           >
             나도 추천해요
           </ReactionButton>

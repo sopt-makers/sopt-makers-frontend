@@ -57,11 +57,7 @@ const DesktopMapContainer = () => {
   return (
     <>
       <Filter placeCount={mapList.meta.itemCount} />
-      <KakaoMap
-        places={toPinPlaces(markers, mapList.soptMaps)}
-        selectedPlaceId={selectedPlaceId}
-        onSelectPlace={selectPin}
-      />
+      <KakaoMap places={toPinPlaces(markers)} selectedPlaceId={selectedPlaceId} onSelectPlace={selectPin} />
       <MapList mapList={mapList.soptMaps} selectedPlaceId={selectedPlaceId} onSelectPlace={setSelectedPlaceId} />
 
       <SPageWrapper>
