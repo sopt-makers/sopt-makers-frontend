@@ -4,18 +4,22 @@ import OrderFilter from '@domain/map/Filter/OrderFilter';
 import { ORDER_OPTIONS } from '@domain/map/Filter/OrderFilter/constant';
 import FilterResetButton from '@domain/map/Filter/Reset';
 import Search from '@domain/map/Filter/Search';
-import { useSortTypeParams } from '@hook/queryString/custom';
+import { useCategoriesParams, useSortTypeParams } from '@hook/queryString/custom';
 import { useDisplay } from '@hook/useDisplay';
 import { Flex } from '@shared/util/layout/Flex';
 import { fontsObject } from '@sopt-makers/fonts';
+import { useState } from 'react';
 import { styled } from 'stitches.config';
 interface FilterProps {
   placeCount?: number;
 }
 
 const Filter = ({ placeCount }: FilterProps) => {
+  const [draftStation, setDraftStation] = useState<string>();
   const { isMobile } = useDisplay();
   const { value: sortType, setValue: setSortType } = useSortTypeParams();
+  const { value: categories } = useCategoriesParams();
+  const categoryFilterKey = categories.join(',');
 
   const selectedOption = ORDER_OPTIONS.find((opt) => opt.value === sortType) ?? ORDER_OPTIONS[0];
 
@@ -26,9 +30,9 @@ const Filter = ({ placeCount }: FilterProps) => {
   return !isMobile ? (
     <>
       <SSearchWrapper>
-        <Search />
-        <MapDropDownFilter filter={CATEGORY_FILTER} width={'160px'} />
-        <FilterResetButton />
+        <Search draft={draftStation} onDraftChange={setDraftStation} />
+        <MapDropDownFilter key={categoryFilterKey} filter={CATEGORY_FILTER} width={'160px'} />
+        <FilterResetButton onReset={() => setDraftStation(undefined)} />
       </SSearchWrapper>
       <SFilterWrapper>
         <SMeetingCount>{placeCount}개의 장소</SMeetingCount>
@@ -37,10 +41,10 @@ const Filter = ({ placeCount }: FilterProps) => {
     </>
   ) : (
     <>
-      <Search />
+      <Search draft={draftStation} onDraftChange={setDraftStation} />
       <SMeetingCount>{placeCount}개의 장소</SMeetingCount>
       <Flex align='center' justify='between' style={{ marginTop: '20px' }}>
-        <MapDropDownFilter filter={CATEGORY_FILTER} width={'160px'} />
+        <MapDropDownFilter key={categoryFilterKey} filter={CATEGORY_FILTER} width={'160px'} />
         <OrderFilter value={selectedOption} options={ORDER_OPTIONS} onChange={handleSelectOrderBy} />
       </Flex>
     </>
