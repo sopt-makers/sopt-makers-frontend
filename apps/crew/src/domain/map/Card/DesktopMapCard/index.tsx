@@ -1,7 +1,7 @@
 import type { mapData } from '@api/map/type';
 import { colors, radius, spacing, typography } from '@sopt-mds/design-tokens';
 import { IconChevronRight, IconLink, IconThumbsUpOutlined } from '@sopt-mds/icons';
-import { ActionButton, ReactionButton } from '@sopt-mds/ui';
+import { ActionButton, ReactionButton, Tag } from '@sopt-mds/ui';
 import { styled } from 'stitches.config';
 
 import MapTag from '../MapTag';
@@ -41,6 +41,7 @@ const DesktopMapCard = ({
         />
         <SSummary>
           <SHeading>
+            {mapData.isCreator && <Tag>내가 등록한 장소</Tag>}
             {mapData.mapTags?.map((tag) => (
               <MapTag key={tag} tag={tag} size='medium' />
             ))}

@@ -2,7 +2,7 @@ import type { mapData } from '@api/map/type';
 import MobileBottomSheet from '@domain/map/BottomSheet';
 import { colors, radius, spacing, typography } from '@sopt-mds/design-tokens';
 import { IconDotsVertical, IconLink, IconThumbsUpOutlined } from '@sopt-mds/icons';
-import { ReactionButton } from '@sopt-mds/ui';
+import { ReactionButton, Tag } from '@sopt-mds/ui';
 import { useState } from 'react';
 import { styled } from 'stitches.config';
 
@@ -64,6 +64,7 @@ const MobileMapCard = ({
 
         <SSummary>
           <SHeading>
+            {mapData.isCreator && <Tag size='small'>내가 등록한 장소</Tag>}
             {mapData.mapTags?.map((tag) => (
               // TODO: MapTag가 한개만 들어갈텐데 mapTags로 되어있는 이유 확인 해봐야됨. 폼으로는 한개만 보냄.
               <MapTag key={tag} tag={tag} size='small' />
