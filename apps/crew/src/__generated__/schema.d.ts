@@ -335,6 +335,9 @@ export interface paths {
     /** 솝맵 등록 api */
     post: operations['createSoptMap'];
   };
+  '/admin/v2/Y3Jldw==/soptmap/locations/backfill': {
+    post: operations['backfillLocations'];
+  };
   '/meeting/v2/{meetingId}': {
     /**
      * 모임 상세 조회
@@ -519,7 +522,7 @@ export interface paths {
   '/dining/v2/{meetingId}/rounds/{roundId}/attendance/attendees': {
     /**
      * 회차 참석 현황 모달 목록 조회
-     * @description 로그인한 모든 사용자가 참석자의 ID, 이름, 프로필 이미지를 조회합니다.
+     * @description 로그인한 모든 사용자가 참석자의 ID, 이름, 프로필 이미지를 조회합니다. 참석 등록 시각 오름차순, 같으면 참석 기록 ID 오름차순으로 정렬합니다.
      */
     get: operations['getAttendanceAttendees'];
   };
@@ -540,6 +543,13 @@ export interface paths {
   '/api/v2/map/search/subway': {
     /** 지하철역 검색 api */
     get: operations['findSubwayStations'];
+  };
+  '/api/v2/map/markers': {
+    /**
+     * 솝맵 지도 마커 조회 api
+     * @description 목록 조회와 같은 필터/정렬로 좌표가 있는 장소 전체를 반환합니다. 페이지네이션 없음. order는 같은 조건의 목록에서의 순번(0부터)이며, 마커 클릭 시 page = order / take + 1 로 이동합니다.
+     */
+    get: operations['getSoptMapMarkers'];
   };
   '/api/v2/map/gift/{soptMapId}': {
     /** 이벤트 선물 지급 여부 확인 */
@@ -857,36 +867,75 @@ export interface components {
        */
       placeName: string;
       /**
-       * @description 주변 역 이름들
-       * @example [
-       *   "강남역",
-       *   "건대입구역"
-       * ]
-       */
-      stationNames: string[];
-      /**
-       * @description 한줄 소개
+       * @description 한줄 소개 (숙소 외 카테고리 필수)
        * @example 장소 너무 좋아요
        */
-      description: string;
+      description?: string;
       /**
-       * @description 장소 태그
+       * @description 장소 태그 (1개)
        * @example [
-       *   "FOOD",
-       *   "CAFE"
+       *   "ACCOMMODATION"
        * ]
        */
-      tags: ('FOOD' | 'CAFE' | 'ETC')[];
+      tags: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
       /**
-       * @description 네이버 지도 링크
-       * @example https://map~~~~
+       * @description 네이버 지도 링크 (기존 데이터 호환용, 신규 등록 시 미사용)
+       * @example https://naver.me/xxxx
        */
       naverLink?: string;
       /**
-       * @description 카카오맵 링크 태그
-       * @example https://map~~~~
+       * @description 카카오맵 링크. 장소 검색(카카오 키워드 검색) 결과에서 선택한 장소의 place_url을 그대로 전달. 카드의 [장소 바로가기] 버튼에 사용되며, 없으면 버튼이 노출되지 않음
+       * @example https://place.map.kakao.com/1371246432
        */
       kakaoLink?: string;
+      /**
+       * @description 장소 검색 결과에서 선택한 장소명 (카카오 키워드 검색 결과의 place_name). 수정 화면에서 선택한 장소 복원용
+       * @example 홍대 파티룸 포텐하우스
+       */
+      kakaoPlaceName?: string;
+      /**
+       * @description 좋았어요 (숙소 필수)
+       * @example 가격이 저렴하고 인프라가 좋아요
+       */
+      goodPoint?: string;
+      /**
+       * @description 아쉬웠어요 (숙소 필수)
+       * @example 2층 층고가 낮아요
+       */
+      badPoint?: string;
+      /**
+       * Format: int32
+       * @description 실제 숙박 인원 (숙소 선택)
+       * @example 13
+       */
+      capacity?: number;
+      /**
+       * Format: int64
+       * @description 숙박비 총액 (숙소 선택, 숙박 일수와 함께 입력)
+       * @example 4600000
+       */
+      totalPrice?: number;
+      /**
+       * Format: int32
+       * @description 숙박 일수 (숙소 선택, 숙박비 총액과 함께 입력)
+       * @example 13
+       */
+      nights?: number;
+      /**
+       * @description 예약 사이트 링크 (숙소 필수)
+       * @example https://www.airbnb.co.kr/rooms/123
+       */
+      reservationLink?: string;
+      /**
+       * @description 장소 검색 결과에서 선택한 장소의 도로명주소 (카카오 키워드 검색 결과의 road_address_name). 서버가 도로명주소 API로 정규화한 주소, 좌표, 주변 지하철역을 산출해 저장함. 수정 시 주소를 바꾸지 않았다면 조회 API로 받은 roadAddress를 그대로 전달
+       * @example 서울 마포구 동교로 156-12
+       */
+      roadAddress: string;
+      /**
+       * @description 상세주소
+       * @example 3층
+       */
+      detailAddress?: string;
     };
     CreateSoptMapResponse: {
       /** Format: int64 */
@@ -1456,36 +1505,97 @@ export interface components {
        */
       placeName: string;
       /**
-       * @description 주변 역 이름들
-       * @example [
-       *   "강남역",
-       *   "건대입구역"
-       * ]
-       */
-      stationNames: string[];
-      /**
-       * @description 한줄 소개
+       * @description 한줄 소개 (숙소 외 카테고리 필수)
        * @example 장소 너무 좋아요
        */
-      description: string;
+      description?: string;
       /**
-       * @description 장소 태그
+       * @description 장소 태그 (1개)
        * @example [
-       *   "FOOD",
-       *   "CAFE"
+       *   "ACCOMMODATION"
        * ]
        */
-      tags: ('FOOD' | 'CAFE' | 'ETC')[];
+      tags: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
       /**
-       * @description 네이버 지도 링크
-       * @example https://map~~~~
+       * @description 네이버 지도 링크 (기존 데이터 호환용, 신규 등록 시 미사용)
+       * @example https://naver.me/xxxx
        */
       naverLink?: string;
       /**
-       * @description 카카오맵 링크 태그
-       * @example https://map~~~~
+       * @description 카카오맵 링크. 장소 검색(카카오 키워드 검색) 결과에서 선택한 장소의 place_url을 그대로 전달. 카드의 [장소 바로가기] 버튼에 사용되며, 없으면 버튼이 노출되지 않음
+       * @example https://place.map.kakao.com/1371246432
        */
       kakaoLink?: string;
+      /**
+       * @description 장소 검색 결과에서 선택한 장소명 (카카오 키워드 검색 결과의 place_name). 수정 화면에서 선택한 장소 복원용
+       * @example 홍대 파티룸 포텐하우스
+       */
+      kakaoPlaceName?: string;
+      /**
+       * @description 좋았어요 (숙소 필수)
+       * @example 가격이 저렴하고 인프라가 좋아요
+       */
+      goodPoint?: string;
+      /**
+       * @description 아쉬웠어요 (숙소 필수)
+       * @example 2층 층고가 낮아요
+       */
+      badPoint?: string;
+      /**
+       * Format: int32
+       * @description 실제 숙박 인원 (숙소 선택)
+       * @example 13
+       */
+      capacity?: number;
+      /**
+       * Format: int64
+       * @description 숙박비 총액 (숙소 선택, 숙박 일수와 함께 입력)
+       * @example 4600000
+       */
+      totalPrice?: number;
+      /**
+       * Format: int32
+       * @description 숙박 일수 (숙소 선택, 숙박비 총액과 함께 입력)
+       * @example 13
+       */
+      nights?: number;
+      /**
+       * @description 예약 사이트 링크 (숙소 필수)
+       * @example https://www.airbnb.co.kr/rooms/123
+       */
+      reservationLink?: string;
+      /**
+       * @description 장소 검색 결과에서 선택한 장소의 도로명주소 (카카오 키워드 검색 결과의 road_address_name). 서버가 도로명주소 API로 정규화한 주소, 좌표, 주변 지하철역을 산출해 저장함. 수정 시 주소를 바꾸지 않았다면 조회 API로 받은 roadAddress를 그대로 전달
+       * @example 서울 마포구 동교로 156-12
+       */
+      roadAddress: string;
+      /**
+       * @description 상세주소
+       * @example 3층
+       */
+      detailAddress?: string;
+    };
+    /** @description 솝맵 좌표 보완 결과 */
+    SoptMapLocationBackfillResult: {
+      /**
+       * Format: int32
+       * @description 이번에 처리한 대상 수
+       */
+      targets?: number;
+      /**
+       * Format: int32
+       * @description 좌표를 채운 수
+       */
+      succeeded?: number;
+      /** @description 좌표를 얻지 못했거나 주소가 바뀌어 건너뛴 솝맵 ID */
+      failedIds?: number[];
+      /**
+       * Format: int64
+       * @description 다음 호출에 afterId로 넘길 값 (null이면 남은 대상 없음)
+       */
+      nextCursor?: number;
+      /** @description 중간에 중단되었는지 여부 */
+      interrupted?: boolean;
     };
     /** @description 모임 부분 수정 request body dto */
     MeetingV2UpdateMeetingBodyDto: {
@@ -4149,7 +4259,7 @@ export interface components {
        *   "CAFE"
        * ]
        */
-      mapTags?: ('FOOD' | 'CAFE' | 'ETC')[];
+      mapTags?: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
       /**
        * @description 주변 지하철역 이름
        * @example [
@@ -4189,6 +4299,64 @@ export interface components {
        * @example false
        */
       isCreator?: boolean;
+      /**
+       * @description 좋았어요 (숙소)
+       * @example 가격이 저렴하고 인프라가 좋아요
+       */
+      goodPoint?: string;
+      /**
+       * @description 아쉬웠어요 (숙소)
+       * @example 2층 층고가 낮아요
+       */
+      badPoint?: string;
+      /**
+       * Format: int32
+       * @description 실제 숙박 인원 (숙소)
+       * @example 13
+       */
+      capacity?: number;
+      /**
+       * Format: int64
+       * @description 숙박비 총액 (숙소)
+       * @example 4600000
+       */
+      totalPrice?: number;
+      /**
+       * Format: int32
+       * @description 숙박 일수 (숙소)
+       * @example 13
+       */
+      nights?: number;
+      /**
+       * @description 예약 사이트 링크 (숙소)
+       * @example https://www.airbnb.co.kr/rooms/123
+       */
+      reservationLink?: string;
+      /**
+       * @description 도로명주소
+       * @example 서울 마포구 동교로 156-12
+       */
+      roadAddress?: string;
+      /**
+       * @description 상세주소
+       * @example 3층
+       */
+      detailAddress?: string;
+      /**
+       * @description 장소 검색에서 선택한 장소명
+       * @example 홍대 파티룸 포텐하우스
+       */
+      kakaoPlaceName?: string;
+      /**
+       * @description 위도 (좌표 없으면 null)
+       * @example 37.5571
+       */
+      latitude?: number;
+      /**
+       * @description 경도 (좌표 없으면 null)
+       * @example 126.9245
+       */
+      longitude?: number;
     };
     /** @description 솝맵 상세조회 응답 Dto */
     SoptMapDetailResponseDto: {
@@ -4215,7 +4383,7 @@ export interface components {
        *   "CAFE"
        * ]
        */
-      tags?: ('FOOD' | 'CAFE' | 'ETC')[];
+      tags?: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
       /**
        * @description 주변 지하철역 이름
        * @example [
@@ -4255,6 +4423,64 @@ export interface components {
        * @example false
        */
       isCreator?: boolean;
+      /**
+       * @description 좋았어요 (숙소)
+       * @example 가격이 저렴하고 인프라가 좋아요
+       */
+      goodPoint?: string;
+      /**
+       * @description 아쉬웠어요 (숙소)
+       * @example 2층 층고가 낮아요
+       */
+      badPoint?: string;
+      /**
+       * Format: int32
+       * @description 실제 숙박 인원 (숙소)
+       * @example 13
+       */
+      capacity?: number;
+      /**
+       * Format: int64
+       * @description 숙박비 총액 (숙소)
+       * @example 4600000
+       */
+      totalPrice?: number;
+      /**
+       * Format: int32
+       * @description 숙박 일수 (숙소)
+       * @example 13
+       */
+      nights?: number;
+      /**
+       * @description 예약 사이트 링크 (숙소)
+       * @example https://www.airbnb.co.kr/rooms/123
+       */
+      reservationLink?: string;
+      /**
+       * @description 도로명주소
+       * @example 서울 마포구 동교로 156-12
+       */
+      roadAddress?: string;
+      /**
+       * @description 상세주소
+       * @example 3층
+       */
+      detailAddress?: string;
+      /**
+       * @description 장소 검색에서 선택한 장소명
+       * @example 홍대 파티룸 포텐하우스
+       */
+      kakaoPlaceName?: string;
+      /**
+       * @description 위도 (좌표 없으면 null)
+       * @example 37.5571
+       */
+      latitude?: number;
+      /**
+       * @description 경도 (좌표 없으면 null)
+       * @example 126.9245
+       */
+      longitude?: number;
     };
     SearchSubwayStationResponse: {
       stations?: components['schemas']['SubwayStationDto'][];
@@ -4270,6 +4496,43 @@ export interface components {
        * @example [1호선, 2호선]
        */
       subwayLines?: string[];
+    };
+    /** @description 솝맵 지도 마커 */
+    SoptMapMarkerDto: {
+      /**
+       * Format: int64
+       * @description 솝맵 ID
+       * @example 997
+       */
+      id?: number;
+      /**
+       * @description 장소 태그 (핀 구분용)
+       * @example [
+       *   "CAFE"
+       * ]
+       */
+      mapTags?: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
+      /**
+       * @description 위도
+       * @example 37.5571
+       */
+      latitude?: number;
+      /**
+       * @description 경도
+       * @example 126.9245
+       */
+      longitude?: number;
+      /**
+       * Format: int32
+       * @description 같은 조건의 목록에서의 순번 (0부터 시작). 페이지 = order / take + 1
+       * @example 23
+       */
+      order?: number;
+    };
+    /** @description 솝맵 지도 마커 조회 응답 Dto */
+    SoptMapMarkersResponseDto: {
+      /** @description 좌표가 있는 장소의 마커 목록 (좌표 없는 장소는 제외) */
+      markers: components['schemas']['SoptMapMarkerDto'][];
     };
     SoptMapGiftResponse: {
       /** Format: int64 */
@@ -6041,7 +6304,7 @@ export interface operations {
          * @description 필터링할 카테고리 (null: 전체)
          * @example FOOD, CAFE
          */
-        categories?: ('FOOD' | 'CAFE' | 'ETC')[];
+        categories?: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
         /**
          * @description 정렬 타입
          * @example LATEST
@@ -6085,6 +6348,22 @@ export interface operations {
       200: {
         content: {
           'application/json;charset=UTF-8': components['schemas']['CreateSoptMapResponse'];
+        };
+      };
+    };
+  };
+  backfillLocations: {
+    parameters: {
+      query?: {
+        afterId?: number;
+        limit?: number;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        content: {
+          'application/json;charset=UTF-8': components['schemas']['SoptMapLocationBackfillResult'];
         };
       };
     };
@@ -6804,7 +7083,7 @@ export interface operations {
   };
   /**
    * 회차 참석 현황 모달 목록 조회
-   * @description 로그인한 모든 사용자가 참석자의 ID, 이름, 프로필 이미지를 조회합니다.
+   * @description 로그인한 모든 사용자가 참석자의 ID, 이름, 프로필 이미지를 조회합니다. 참석 등록 시각 오름차순, 같으면 참석 기록 ID 오름차순으로 정렬합니다.
    */
   getAttendanceAttendees: {
     parameters: {
@@ -6904,6 +7183,39 @@ export interface operations {
       404: {
         content: {
           'application/json;charset=UTF-8': components['schemas']['SearchSubwayStationResponse'];
+        };
+      };
+    };
+  };
+  /**
+   * 솝맵 지도 마커 조회 api
+   * @description 목록 조회와 같은 필터/정렬로 좌표가 있는 장소 전체를 반환합니다. 페이지네이션 없음. order는 같은 조건의 목록에서의 순번(0부터)이며, 마커 클릭 시 page = order / take + 1 로 이동합니다.
+   */
+  getSoptMapMarkers: {
+    parameters: {
+      query?: {
+        /**
+         * @description 필터링할 카테고리 (null: 전체)
+         * @example FOOD, CAFE
+         */
+        categories?: ('FOOD' | 'CAFE' | 'ACCOMMODATION' | 'ETC')[];
+        /**
+         * @description 정렬 타입
+         * @example LATEST
+         */
+        sortType?: 'LATEST' | 'POPULAR';
+        /**
+         * @description 지하철역 검색어
+         * @example 강남
+         */
+        stationKeyword?: string;
+      };
+    };
+    responses: {
+      /** @description 성공 */
+      200: {
+        content: {
+          'application/json;charset=UTF-8': components['schemas']['SoptMapMarkersResponseDto'];
         };
       };
     };
