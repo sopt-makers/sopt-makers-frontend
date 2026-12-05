@@ -1,13 +1,14 @@
 import { getCategoryLabel } from '@api/map/constant';
 import type { mapData } from '@api/map/type';
-import { Tag } from '@sopt-makers/ui';
+import { colors } from '@sopt-mds/design-tokens';
+import { Tag } from '@sopt-mds/ui';
 import { styled } from 'stitches.config';
 
 type MapTagType = NonNullable<mapData['mapTags']>[number];
 
 interface MapTagProps {
   tag: MapTagType;
-  size: 'sm' | 'md';
+  size: 'small' | 'medium';
 }
 
 function MapTag({ tag, size }: MapTagProps) {
@@ -25,20 +26,26 @@ const SMapTag = styled(Tag, {
     mapTag: {
       CAFE: {
         '&&': {
-          color: '$secondary',
-          backgroundColor: '$orangeAlpha200',
+          color: colors.base.orange400,
+          backgroundColor: colors.base.orange950,
         },
       },
       FOOD: {
         '&&': {
-          color: '$information',
-          backgroundColor: 'rgba(22, 191, 129, 0.2)',
+          color: colors.base.green400,
+          backgroundColor: colors.base.green950,
         },
       },
       ETC: {
         '&&': {
-          color: '$success',
-          backgroundColor: '$blueAlpha200',
+          color: colors.base.blue400,
+          backgroundColor: colors.base.blue900,
+        },
+      },
+      ACCOMMODATION: {
+        '&&': {
+          color: colors.base.red400,
+          backgroundColor: colors.base.red950,
         },
       },
     },

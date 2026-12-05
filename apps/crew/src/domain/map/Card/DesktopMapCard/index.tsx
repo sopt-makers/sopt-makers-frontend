@@ -1,175 +1,205 @@
 import type { mapData } from '@api/map/type';
-import UtilityButton from '@common/button/UtilityButton';
-import { Flex } from '@shared/util/layout/Flex';
-import { fontsObject } from '@sopt-makers/fonts';
-import { Button, Tag } from '@sopt-makers/ui';
+import { colors, radius, spacing, typography } from '@sopt-mds/design-tokens';
+import { IconChevronRight, IconLink, IconThumbsUpOutlined } from '@sopt-mds/icons';
+import { ActionButton, ReactionButton } from '@sopt-mds/ui';
 import { styled } from 'stitches.config';
 
 import MapTag from '../MapTag';
+import { formatStaySummary, hasPlaceLink, ReviewItems } from '../placeInfo';
 
 interface DesktopMapCardProps {
   onDelete: () => void;
   onEdit: () => void;
   onLinkClick: () => void;
+  onReservationClick: () => void;
   onRecommendClick: (mapId: number) => void;
-  mapData?: mapData;
+  onSelect: () => void;
+  selected?: boolean;
+  mapData: mapData;
 }
-const DesktopMapCard = ({ onDelete, onEdit, onLinkClick, onRecommendClick, mapData }: DesktopMapCardProps) => {
+
+const DesktopMapCard = ({
+  onDelete,
+  onEdit,
+  onLinkClick,
+  onReservationClick,
+  onRecommendClick,
+  onSelect,
+  selected,
+  mapData,
+}: DesktopMapCardProps) => {
+  const staySummary = formatStaySummary(mapData);
+
   return (
-    <SContainer>
-      <SPlaceNum>{mapData?.id}</SPlaceNum>
-      <SContentWrapper>
-        <Flex align='center' justify='between'>
-          <SPlaceWrapper>
-            <STagWrapper>
-              {mapData?.mapTags?.map((tag, index) => (
-                <MapTag key={index} tag={tag} size='md' />
-              ))}
-              <SPlaceName>{mapData?.placeName}</SPlaceName>
-            </STagWrapper>
-            <SSubwayStation>{mapData?.subwayStationNames?.join(', ')}</SSubwayStation>
-          </SPlaceWrapper>
+    <>
+      <SContainer data-selected={selected}>
+        <SSelectButton
+          type='button'
+          aria-label={`${mapData.placeName} 선택`}
+          aria-pressed={selected}
+          onClick={onSelect}
+        />
+        <SSummary>
+          <SHeading>
+            {mapData.mapTags?.map((tag) => (
+              <MapTag key={tag} tag={tag} size='medium' />
+            ))}
+            <strong>{mapData.placeName}</strong>
+            <SSubwayStation>{mapData.subwayStationNames?.join(', ')}</SSubwayStation>
+          </SHeading>
+          {staySummary && <p>{staySummary}</p>}
+        </SSummary>
 
-          <SRecommendButtonWrapper>
-            <UtilityButton
-              iconType='thumb'
-              onClick={() => onRecommendClick(mapData?.id ?? 0)}
-              isActive={mapData?.isRecommended}
-              activeNumber={mapData?.recommendCount}
+        <SLinkWrapper>
+          {mapData.reservationLink && (
+            <ReactionButton
+              size='medium'
+              leftAddon={<IconLink />}
+              rightAddon={<IconChevronRight />}
+              onClick={onReservationClick}
             >
-              나도 추천해요
-            </UtilityButton>
-            <UtilityButton iconType='link' onClick={onLinkClick}>
-              바로가기
-            </UtilityButton>
-          </SRecommendButtonWrapper>
-        </Flex>
-
-        <SDivider />
-
-        <Flex align='center' justify='between'>
-          <Flex align='start' css={{ gap: '8px', flex: 1, minWidth: 0 }}>
-            {mapData?.isCreator && (
-              <Tag variant='default' size='md'>
-                내가 등록한 장소
-              </Tag>
-            )}
-            <SInfoWrapper>
-              <p>{mapData?.creatorName}</p>
-              <SSeparator>∙</SSeparator>
-              <SDescription>{mapData?.description}</SDescription>
-            </SInfoWrapper>
-          </Flex>
-
-          {mapData?.isCreator && (
-            <SEditButtonWrapper>
-              {/* TODO: mds varient 추가시 옵션 변경 */}
-              <Button size='sm' theme='black' rounded='lg' onClick={onDelete}>
-                삭제
-              </Button>
-              <Button size='sm' rounded='lg' onClick={onEdit}>
-                수정
-              </Button>
-            </SEditButtonWrapper>
+              예약 바로가기
+            </ReactionButton>
           )}
-        </Flex>
-      </SContentWrapper>
-    </SContainer>
+          {hasPlaceLink(mapData) && (
+            <ReactionButton
+              size='medium'
+              leftAddon={<IconLink />}
+              rightAddon={<IconChevronRight />}
+              onClick={onLinkClick}
+            >
+              장소 바로가기
+            </ReactionButton>
+          )}
+        </SLinkWrapper>
+        <SReview>
+          <ReviewItems mapData={mapData} />
+        </SReview>
+
+        <SRecommendButtonWrapper>
+          <ReactionButton
+            size='medium'
+            leftAddon={<IconThumbsUpOutlined />}
+            selected={mapData.isRecommended}
+            count={mapData.recommendCount || undefined}
+            onClick={() => onRecommendClick(mapData.id ?? 0)}
+          >
+            나도 추천해요
+          </ReactionButton>
+        </SRecommendButtonWrapper>
+      </SContainer>
+
+      {mapData.isCreator && (
+        <SEditButtonWrapper>
+          <ActionButton variant='secondary' size='small' onClick={onDelete}>
+            삭제
+          </ActionButton>
+          <ActionButton size='small' onClick={onEdit}>
+            수정
+          </ActionButton>
+        </SEditButtonWrapper>
+      )}
+    </>
   );
 };
 
-const SContainer = styled('div', {
-  'display': 'flex',
-  'gap': '12px',
-  'width': '100%',
-  'padding': '16px',
-  'borderRadius': '10px',
-  'border': '1px solid $gray800',
-  '&:hover': {
-    backgroundColor: '$gray900',
-    border: '1px solid $gray600',
+const SContainer = styled('article', {
+  'position': 'relative',
+  'display': 'grid',
+  'gridTemplateColumns': 'minmax(0, 1fr) auto',
+  'gridTemplateAreas': '"summary links" "divider divider" "review recommend"',
+  'alignItems': 'center',
+  'gap': spacing.s14,
+  'padding': `${spacing.s16} ${spacing.s24}`,
+  'background': colors.base.gray950,
+  'border': `1px solid ${colors.base.gray800}`,
+  'borderRadius': radius.r8,
+  '&::before': {
+    content: '""',
+    gridArea: 'divider',
+    height: '1px',
+    background: colors.base.gray800,
+  },
+  '&[data-selected=true], &:hover, &:focus-within': {
+    borderColor: colors.base.gray300,
   },
 });
 
-const SPlaceNum = styled('p', {
-  width: '$26',
-  ...fontsObject.BODY_3_14_M,
+// 링크·추천 버튼은 position: relative로 이 선택 버튼 위에 올라와요.
+const SSelectButton = styled('button', {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  borderRadius: 'inherit',
+  cursor: 'pointer',
+  background: 'transparent',
 });
 
-const SContentWrapper = styled('div', {
-  flex: 1,
-  minWidth: 0,
-
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '12px',
+const SSummary = styled('div', {
+  gridArea: 'summary',
+  display: 'grid',
+  gap: spacing.s8,
+  ...typography.body1,
+  color: colors.base.gray100,
 });
 
-const SPlaceWrapper = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-});
-
-const STagWrapper = styled('div', {
+const SHeading = styled('div', {
   display: 'flex',
   alignItems: 'center',
-  gap: '8px',
+  flexWrap: 'wrap',
+  gap: spacing.s8,
+  ...typography.title4,
+  color: colors.base.gray10,
 });
 
-const SPlaceName = styled('p', {
-  ...fontsObject.HEADING_6_18_B,
+const SSubwayStation = styled('span', {
+  ...typography.title5,
+  color: colors.base.gray300,
 });
 
-const SSubwayStation = styled('p', {
-  ...fontsObject.BODY_3_14_R,
+const SLinkWrapper = styled('div', {
+  gridArea: 'links',
+  position: 'relative',
+  justifySelf: 'end',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'end',
+  gap: spacing.s6,
+});
+
+const SReview = styled('dl', {
+  'gridArea': 'review',
+  'display': 'grid',
+  'gridTemplateColumns': 'auto minmax(0, 1fr)',
+  'columnGap': spacing.s12,
+  'rowGap': spacing.s4,
+  ...typography.body1,
+  'color': colors.base.gray100,
+  '& dt': {
+    color: colors.base.gray300,
+  },
+  '& dd': {
+    margin: 0,
+    minWidth: 0,
+    overflowWrap: 'anywhere',
+  },
 });
 
 const SRecommendButtonWrapper = styled('div', {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '4px',
-});
-
-const SDivider = styled('div', {
-  width: '100%',
-  borderRadius: '1px',
-  height: '1px',
-  backgroundColor: '$gray700',
-});
-
-const SInfoWrapper = styled('div', {
-  'display': 'flex',
-  'alignItems': 'start',
-  'gap': '2px',
-  ...fontsObject.BODY_3_14_L,
-  'flex': 1,
-  'minWidth': 0,
-  '& p': {
-    flexShrink: 0,
-  },
-});
-
-const SSeparator = styled('span', {
-  color: '$gray300',
-  flexShrink: 0,
-});
-
-const SDescription = styled('p', {
-  color: '$gray300',
-
-  flex: 1,
-  minWidth: 0,
-
-  wordBreak: 'break-all',
+  gridArea: 'recommend',
+  position: 'relative',
+  justifySelf: 'end',
 });
 
 const SEditButtonWrapper = styled('div', {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '6px',
-  flexShrink: 0,
-  marginLeft: '12px',
+  'display': 'flex',
+  'justifyContent': 'flex-end',
+  'gap': spacing.s8,
+  'marginTop': spacing.s8,
+  '& button': {
+    minWidth: '108px',
+  },
 });
 
 export default DesktopMapCard;

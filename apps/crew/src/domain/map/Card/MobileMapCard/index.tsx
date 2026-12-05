@@ -1,24 +1,37 @@
 import type { mapData } from '@api/map/type';
-import UtilityButton from '@common/button/UtilityButton';
 import MobileBottomSheet from '@domain/map/BottomSheet';
-import { Flex } from '@shared/util/layout/Flex';
-import { fontsObject } from '@sopt-makers/fonts';
-import { IconDotsVertical } from '@sopt-makers/icons';
+import { colors, radius, spacing, typography } from '@sopt-mds/design-tokens';
+import { IconDotsVertical, IconLink, IconThumbsUpOutlined } from '@sopt-mds/icons';
+import { ReactionButton } from '@sopt-mds/ui';
 import { useState } from 'react';
 import { styled } from 'stitches.config';
 
 import MapTag from '../MapTag';
+import { formatStaySummary, hasPlaceLink, ReviewItems } from '../placeInfo';
 
 interface MobileMapCardProps {
   onDelete: () => void;
   onEdit: () => void;
   onLinkClick: () => void;
+  onReservationClick: () => void;
   onRecommendClick: (mapId: number) => void;
-  mapData?: mapData;
+  onSelect: () => void;
+  selected?: boolean;
+  mapData: mapData;
 }
 
-const MobileMapCard = ({ onDelete, onEdit, onLinkClick, onRecommendClick, mapData }: MobileMapCardProps) => {
+const MobileMapCard = ({
+  onDelete,
+  onEdit,
+  onLinkClick,
+  onReservationClick,
+  onRecommendClick,
+  onSelect,
+  selected,
+  mapData,
+}: MobileMapCardProps) => {
   const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
+  const staySummary = formatStaySummary(mapData);
 
   const handleMoreClick = () => {
     setIsBottomSheetOpen(true);
@@ -40,39 +53,59 @@ const MobileMapCard = ({ onDelete, onEdit, onLinkClick, onRecommendClick, mapDat
 
   return (
     <>
-      <SContainer>
-        <Flex align='center' justify='between'>
-          <STagWrapper>
-            <SPlaceNum>{mapData?.id}</SPlaceNum>
-            {mapData?.mapTags?.map((tag, index) => (
-              <MapTag key={index} tag={tag} size='sm' />
-            ))}
+      <SContainer data-selected={selected} data-owner={mapData.isCreator}>
+        <SSelectButton
+          id={`select-map-place-${mapData.id}`}
+          type='button'
+          aria-label={`${mapData.placeName} 선택`}
+          aria-pressed={selected}
+          onClick={onSelect}
+        />
 
-            <SPlaceName>{mapData?.placeName}</SPlaceName>
-          </STagWrapper>
-          {mapData?.isCreator && <SMoreButton onClick={handleMoreClick} />}
-        </Flex>
-        <SSubwayStation>{mapData?.subwayStationNames?.join(', ')}</SSubwayStation>
-        <SInfoWrapper>
-          <SCreatorName>{mapData?.creatorName}</SCreatorName>
-          <SSeparator>∙</SSeparator>
-          <SDescription>{mapData?.description}</SDescription>
-        </SInfoWrapper>
+        <SSummary>
+          <SHeading>
+            {mapData.mapTags?.map((tag) => (
+              // TODO: MapTag가 한개만 들어갈텐데 mapTags로 되어있는 이유 확인 해봐야됨. 폼으로는 한개만 보냄.
+              <MapTag key={tag} tag={tag} size='small' />
+            ))}
+            <strong>{mapData.placeName}</strong>
+            <SSubwayStation>{mapData.subwayStationNames?.join(', ')}</SSubwayStation>
+          </SHeading>
+          {staySummary && <p>{staySummary}</p>}
+        </SSummary>
+        <SReview>
+          <ReviewItems mapData={mapData} />
+        </SReview>
 
         <SRecommendButtonWrapper>
-          <UtilityButton
-            iconType='thumb'
-            size='xs'
-            onClick={() => onRecommendClick(mapData?.id ?? 0)}
-            isActive={mapData?.isRecommended}
-            activeNumber={mapData?.recommendCount}
-          >
-            나도 추천해요
-          </UtilityButton>
-          <UtilityButton iconType='link' onClick={onLinkClick} size='xs'>
-            바로가기
-          </UtilityButton>
+          <ReactionButton
+            size='small'
+            leftAddon={<IconThumbsUpOutlined />}
+            aria-label='나도 추천해요'
+            selected={mapData.isRecommended}
+            count={mapData.recommendCount || undefined}
+            onClick={() => onRecommendClick(mapData.id ?? 0)}
+          />
         </SRecommendButtonWrapper>
+
+        <SLinkWrapper>
+          {mapData.reservationLink && (
+            <ReactionButton size='small' leftAddon={<IconLink />} onClick={onReservationClick}>
+              예약 바로가기
+            </ReactionButton>
+          )}
+          {hasPlaceLink(mapData) && (
+            <ReactionButton size='small' leftAddon={<IconLink />} onClick={onLinkClick}>
+              장소 바로가기
+            </ReactionButton>
+          )}
+        </SLinkWrapper>
+
+        {mapData.isCreator && (
+          <SMoreButton type='button' aria-label='장소 수정 및 삭제' onClick={handleMoreClick}>
+            <IconDotsVertical />
+          </SMoreButton>
+        )}
       </SContainer>
 
       <MobileBottomSheet
@@ -85,97 +118,103 @@ const MobileMapCard = ({ onDelete, onEdit, onLinkClick, onRecommendClick, mapDat
   );
 };
 
-const SContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '12px',
-  width: '100%',
-  padding: '16px',
-  borderRadius: '10px',
-  border: '1px solid $gray800',
-
-  variants: {
-    isClicked: {
-      true: {
-        backgroundColor: '$gray900',
-      },
-    },
+const SContainer = styled('article', {
+  'position': 'relative',
+  'display': 'grid',
+  'gridTemplateColumns': 'auto minmax(0, 1fr)',
+  'gridTemplateAreas': '"summary summary" "review review" "recommend links"',
+  'alignItems': 'center',
+  'gap': spacing.s12,
+  'padding': spacing.s16,
+  'background': colors.base.gray950,
+  'border': `1px solid ${colors.base.gray600}`,
+  'borderRadius': radius.r16,
+  '&[data-selected=true], &:focus-within': {
+    borderColor: colors.base.gray300,
+  },
+  '&[data-owner=true] > div:first-of-type': {
+    paddingRight: spacing.s32,
   },
 });
 
-const SPlaceNum = styled('p', {
-  width: '$26',
-  ...fontsObject.TITLE_7_14_SB,
+const SSelectButton = styled('button', {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  borderRadius: 'inherit',
+  cursor: 'pointer',
+  background: 'transparent',
 });
 
-const STagWrapper = styled('div', {
+const SSummary = styled('div', {
+  gridArea: 'summary',
+  display: 'grid',
+  gap: spacing.s8,
+  ...typography.body2,
+  color: colors.base.gray100,
+});
+
+const SHeading = styled('div', {
   display: 'flex',
   alignItems: 'center',
-  gap: '8px',
+  flexWrap: 'wrap',
+  gap: spacing.s8,
+  ...typography.title5,
+  color: colors.base.gray10,
 });
 
-const SPlaceName = styled('p', {
-  ...fontsObject.HEADING_7_16_B,
+const SSubwayStation = styled('span', {
+  ...typography.body2,
+  color: colors.base.gray300,
 });
 
-const SSubwayStation = styled('p', {
-  ...fontsObject.BODY_3_14_R,
+const SReview = styled('dl', {
+  'gridArea': 'review',
+  'display': 'grid',
+  'gridTemplateColumns': 'auto minmax(0, 1fr)',
+  'columnGap': spacing.s12,
+  'rowGap': spacing.s4,
+  'padding': spacing.s16,
+  ...typography.body3,
+  'color': colors.base.gray100,
+  'background': colors.base.gray900,
+  'borderRadius': radius.r8,
+  '& dt': {
+    color: colors.base.gray300,
+  },
+  '& dd': {
+    margin: 0,
+    minWidth: 0,
+    overflow: 'hidden',
+    whiteSpace: 'nowrap',
+    textOverflow: 'ellipsis',
+  },
 });
 
 const SRecommendButtonWrapper = styled('div', {
+  gridArea: 'recommend',
+  position: 'relative',
+  justifySelf: 'start',
+});
+
+const SLinkWrapper = styled('div', {
+  gridArea: 'links',
+  position: 'relative',
+  justifySelf: 'end',
   display: 'flex',
-  alignItems: 'center',
-  gap: '4px',
-  marginLeft: 'auto',
+  flexWrap: 'wrap',
+  justifyContent: 'flex-end',
+  gap: spacing.s4,
 });
 
-const SInfoWrapper = styled('div', {
-  'display': 'flex',
-  'alignItems': 'center',
-  'gap': '2px',
-  'width': '100%',
-  'padding': '$10 $16',
-  'borderRadius': '8px',
-  ...fontsObject.BODY_4_13_M,
-
-  '& p': {
-    flexShrink: 0,
-  },
-
-  'backgroundColor': '$gray900',
-
-  'variants': {
-    isClicked: {
-      true: {
-        backgroundColor: 'transparent',
-      },
-    },
-  },
-});
-
-const SCreatorName = styled('p', {
-  alignSelf: 'flex-start',
-});
-
-const SSeparator = styled('span', {
-  color: '$gray300',
-  alignSelf: 'flex-start',
-  flexShrink: 0,
-});
-
-const SDescription = styled('p', {
-  color: '$gray300',
-
-  flex: 1,
-  minWidth: 0,
-
-  wordBreak: 'break-all',
-});
-
-const SMoreButton = styled(IconDotsVertical, {
-  width: '$24',
-  height: '$24',
-  cursor: 'pointer',
+const SMoreButton = styled('button', {
+  position: 'absolute',
+  right: spacing.s16,
+  top: spacing.s16,
+  width: spacing.s24,
+  height: spacing.s24,
+  color: colors.base.gray100,
 });
 
 export default MobileMapCard;
