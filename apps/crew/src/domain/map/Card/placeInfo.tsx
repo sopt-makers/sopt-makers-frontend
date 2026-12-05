@@ -6,7 +6,7 @@ export function formatStaySummary({ capacity, nights, totalPrice }: mapData) {
   return [
     capacity && `${capacity}명`,
     nights && `${nights}박`,
-    totalPrice && `총 ${(totalPrice / 10_000).toLocaleString('ko-KR')}만 원`,
+    totalPrice && `총 ${totalPrice.toLocaleString('ko-KR')}원`,
   ]
     .filter(Boolean)
     .join(' · ');
