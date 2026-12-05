@@ -4,9 +4,9 @@ export const hasPlaceLink = (mapData: mapData) => Boolean(mapData.kakaoLink || m
 
 export function formatStaySummary({ capacity, nights, totalPrice }: mapData) {
   return [
-    capacity && `${capacity}명`,
-    nights && `${nights}박`,
-    totalPrice && `총 ${totalPrice.toLocaleString('ko-KR')}원`,
+    capacity !== null && `${capacity}명`,
+    nights !== null && `${nights}박`,
+    totalPrice !== null && `총 ${totalPrice.toLocaleString('ko-KR')}원`,
   ]
     .filter(Boolean)
     .join(' · ');
