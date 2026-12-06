@@ -1,5 +1,6 @@
 import { useMapDetailQueryOption } from '@api/map/query';
 import RegisterForm from '@domain/map/RegisterForm';
+import { toRegisterFormValues } from '@domain/map/RegisterForm/values';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
 
@@ -16,7 +17,7 @@ const MapEditPage = () => {
 
   return (
     <div>
-      <RegisterForm edit={{ isEdit: true, defaultValues: data, soptMapId: id }} />
+      <RegisterForm key={id} mode='edit' initialValues={toRegisterFormValues(data)} />
     </div>
   );
 };

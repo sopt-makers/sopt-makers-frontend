@@ -1,0 +1,167 @@
+import { colors, spacing, typography } from '@sopt-mds/design-tokens';
+import { IconInfoCircleOutlined } from '@sopt-mds/icons';
+import { TextArea, TextField } from '@sopt-mds/ui';
+import { useController, useFormContext, useWatch } from 'react-hook-form';
+import { styled } from 'stitches.config';
+
+import { SDescription, SField, SFieldHeader, SLabel } from './style';
+import type { RegisterFormValues } from './values';
+
+const AccommodationFields = () => {
+  const {
+    register,
+    formState: { touchedFields },
+  } = useFormContext<RegisterFormValues>();
+  const [nights, totalPriceInManwon, goodPoint, badPoint, reservationLink] = useWatch<
+    RegisterFormValues,
+    ['nights', 'totalPriceInManwon', 'goodPoint', 'badPoint', 'reservationLink']
+  >({ name: ['nights', 'totalPriceInManwon', 'goodPoint', 'badPoint', 'reservationLink'] });
+  const hasStayError =
+    Boolean(touchedFields.nights || touchedFields.totalPriceInManwon) &&
+    Boolean(nights) !== Boolean(totalPriceInManwon);
+
+  return (
+    <>
+      <SField role='group' aria-labelledby='map-guests-label'>
+        <SFieldHeader>
+          <SLabel id='map-guests-label'>숙박 인원</SLabel>
+          <SDescription>본인을 포함해 실제로 함께 숙박한 인원을 입력해 주세요.</SDescription>
+        </SFieldHeader>
+        <SGuestInput>
+          <NumberField name='capacity' label='숙박 인원' placeholder='인원' unit='명' />
+        </SGuestInput>
+      </SField>
+      <SField
+        role='group'
+        aria-labelledby='map-stay-label'
+        aria-describedby={hasStayError ? 'map-stay-error' : undefined}
+      >
+        <SFieldHeader>
+          <SLabel id='map-stay-label'>숙박 정보</SLabel>
+          <SDescription>숙박 일수와 당시 결제한 숙박비 총액을 입력해 주세요.</SDescription>
+        </SFieldHeader>
+        <SNumberRow>
+          <NumberField name='nights' label='숙박 일수' placeholder='숙박 일수' unit='박' error={hasStayError} />
+          <NumberField
+            name='totalPriceInManwon'
+            label='결제 금액'
+            placeholder='결제 금액'
+            unit='만 원'
+            error={hasStayError}
+          />
+        </SNumberRow>
+        {hasStayError && (
+          <SStayError id='map-stay-error' role='alert'>
+            <IconInfoCircleOutlined width={14} height={14} aria-hidden />
+            숙박비와 숙박 일수를 함께 입력해 주세요.
+          </SStayError>
+        )}
+      </SField>
+      <TextArea
+        {...register('goodPoint')}
+        value={goodPoint}
+        label='좋아요'
+        required
+        placeholder='ex. 가격이 저렴하고 인프라가 좋아요'
+        maxLength={80}
+        showCount
+        rows={3}
+      />
+      <TextArea
+        {...register('badPoint')}
+        value={badPoint}
+        label='아쉬워요'
+        required
+        placeholder='ex. 2층 층고가 낮고 엘레베이터가 없어요.'
+        maxLength={80}
+        showCount
+        rows={3}
+      />
+      <TextField
+        {...register('reservationLink')}
+        value={reservationLink}
+        label='예약 링크'
+        required
+        description='에어비앤비, 아고다 등 숙소 예약을 진행한 링크를 입력해 주세요.'
+        placeholder='예약 링크'
+        inputMode='url'
+        autoCapitalize='none'
+        autoCorrect='off'
+        spellCheck={false}
+      />
+    </>
+  );
+};
+
+export default AccommodationFields;
+
+interface NumberFieldProps {
+  name: 'capacity' | 'nights' | 'totalPriceInManwon';
+  label: string;
+  placeholder: string;
+  unit: string;
+  error?: boolean;
+}
+
+const NumberField = ({ name, label, placeholder, unit, error = false }: NumberFieldProps) => {
+  const { field } = useController<RegisterFormValues, NumberFieldProps['name']>({ name });
+  const isPrice = name === 'totalPriceInManwon';
+  const [integer = '', decimal] = field.value.split('.');
+  const displayValue = isPrice
+    ? integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (decimal === undefined ? '' : `.${decimal}`)
+    : field.value;
+
+  return (
+    <TextArea
+      style={{ flex: 1, minWidth: 0 }}
+      ref={field.ref}
+      name={field.name}
+      value={displayValue}
+      onBlur={field.onBlur}
+      onValueChange={(value) => {
+        if (!isPrice) {
+          field.onChange(value.replace(/\D/g, ''));
+          return;
+        }
+        const [whole = '', ...fraction] = value.replace(/[^\d.]/g, '').split('.');
+        field.onChange(fraction.length ? `${whole}.${fraction.join('').slice(0, 4)}` : whole);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') event.preventDefault();
+      }}
+      aria-label={`${label} (${unit})`}
+      error={error}
+      inputMode={isPrice ? 'decimal' : 'numeric'}
+      placeholder={placeholder}
+      autoComplete='off'
+      rows={1}
+      rightAddon={<SUnit aria-hidden>{unit}</SUnit>}
+    />
+  );
+};
+
+const SGuestInput = styled('div', {
+  'width': '178.5px',
+  'maxWidth': '100%',
+  'paddingBottom': '22px',
+  '@mobile': { width: '155px' },
+});
+const SNumberRow = styled('div', {
+  display: 'flex',
+  gap: spacing.s10,
+  width: '367px',
+  maxWidth: '100%',
+  minWidth: 0,
+});
+const SUnit = styled('span', {
+  ...typography.body1,
+  color: colors.fg.neutral.default,
+  whiteSpace: 'nowrap',
+});
+const SStayError = styled('p', {
+  ...typography.body3,
+  display: 'flex',
+  alignItems: 'center',
+  gap: spacing.s4,
+  color: colors.fg.danger.default,
+});
