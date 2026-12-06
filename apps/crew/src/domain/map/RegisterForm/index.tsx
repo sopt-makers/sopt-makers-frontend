@@ -1,11 +1,13 @@
 import { useDisplay } from '@hook/useDisplay';
 import { spacing, typography } from '@sopt-mds/design-tokens';
-import { ActionButton, TextArea, TextField } from '@sopt-mds/ui';
+import { ActionButton } from '@sopt-mds/ui';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { styled } from 'stitches.config';
 
 import AccommodationFields from './AccommodationFields';
 import CategoryField from './CategoryField';
+import DescriptionField from './DescriptionField';
+import NameField from './NameField';
 import PlaceField from './PlaceField';
 import type { RegisterFormValues } from './values';
 import { EMPTY_REGISTER_VALUES } from './values';
@@ -19,8 +21,6 @@ const RegisterForm = ({ mode, initialValues }: RegisterFormProps) => {
   const { isMobile } = useDisplay();
   const methods = useForm<RegisterFormValues>({ defaultValues: initialValues ?? EMPTY_REGISTER_VALUES });
   const category = useWatch({ control: methods.control, name: 'category' });
-  const description = useWatch({ control: methods.control, name: 'description' });
-  const name = useWatch({ control: methods.control, name: 'name' });
 
   return (
     <FormProvider {...methods}>
@@ -29,33 +29,8 @@ const RegisterForm = ({ mode, initialValues }: RegisterFormProps) => {
         <SForm noValidate onSubmit={(event) => event.preventDefault()}>
           <SFields>
             <CategoryField />
-            <TextField
-              {...methods.register('name')}
-              value={name}
-              label='장소 이름'
-              required
-              description='체인점의 경우, 정확한 지점명을 입력해 주세요.'
-              placeholder='장소 이름'
-              maxLength={30}
-            />
-            {category === 'ACCOMMODATION' ? (
-              <AccommodationFields />
-            ) : (
-              <TextArea
-                {...methods.register('description')}
-                value={description}
-                label='한줄 소개'
-                required
-                placeholder={
-                  isMobile
-                    ? 'ex.\n모든 자리에 콘센트가 있어요.\n화장실이 깨끗해요.'
-                    : 'ex.\n• 모든 자리에 콘센트가 있어요.\n• 화장실이 깨끗해요.'
-                }
-                maxLength={80}
-                showCount
-                rows={3}
-              />
-            )}
+            <NameField />
+            {category === 'ACCOMMODATION' ? <AccommodationFields /> : <DescriptionField />}
             <PlaceField />
           </SFields>
           <SButtonArea>
