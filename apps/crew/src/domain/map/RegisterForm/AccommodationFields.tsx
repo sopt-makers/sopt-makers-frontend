@@ -47,6 +47,9 @@ const AccommodationFields = () => {
             label='결제 금액'
             placeholder='결제 금액'
             unit='만 원'
+            allowDecimal
+            decimalScale={4}
+            thousandSeparator
             error={hasStayError}
           />
         </SNumberRow>
@@ -101,15 +104,25 @@ interface NumberFieldProps {
   placeholder: string;
   unit: string;
   error?: boolean;
+  allowDecimal?: boolean;
+  decimalScale?: number;
+  thousandSeparator?: boolean;
 }
 
-const NumberField = ({ name, label, placeholder, unit, error = false }: NumberFieldProps) => {
+const NumberField = ({
+  name,
+  label,
+  placeholder,
+  unit,
+  error = false,
+  allowDecimal = false,
+  decimalScale,
+  thousandSeparator = false,
+}: NumberFieldProps) => {
   const { field } = useController<RegisterFormValues, NumberFieldProps['name']>({ name });
-  const isPrice = name === 'totalPriceInManwon';
   const [integer = '', decimal] = field.value.split('.');
-  const displayValue = isPrice
-    ? integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (decimal === undefined ? '' : `.${decimal}`)
-    : field.value;
+  const displayInteger = thousandSeparator ? integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : integer;
+  const displayValue = displayInteger + (allowDecimal && decimal !== undefined ? `.${decimal}` : '');
 
   return (
     <TextArea
@@ -119,19 +132,24 @@ const NumberField = ({ name, label, placeholder, unit, error = false }: NumberFi
       value={displayValue}
       onBlur={field.onBlur}
       onValueChange={(value) => {
-        if (!isPrice) {
+        if (!allowDecimal) {
           field.onChange(value.replace(/\D/g, ''));
           return;
         }
         const [whole = '', ...fraction] = value.replace(/[^\d.]/g, '').split('.');
-        field.onChange(fraction.length ? `${whole}.${fraction.join('').slice(0, 4)}` : whole);
+        const decimalDigits = fraction.join('');
+        field.onChange(
+          fraction.length && decimalScale !== 0
+            ? `${whole}.${decimalScale === undefined ? decimalDigits : decimalDigits.slice(0, decimalScale)}`
+            : whole,
+        );
       }}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.preventDefault();
       }}
       aria-label={`${label} (${unit})`}
       error={error}
-      inputMode={isPrice ? 'decimal' : 'numeric'}
+      inputMode={allowDecimal ? 'decimal' : 'numeric'}
       placeholder={placeholder}
       autoComplete='off'
       rows={1}
