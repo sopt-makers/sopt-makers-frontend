@@ -21,7 +21,7 @@ const MapPage = () => {
 
   return (
     <>
-      <RegisterForm />
+      <RegisterForm mode='create' />
       {/* <RegisterForm onFirstRegistered={handleFirstRegistered} /> */}
     </>
   );
