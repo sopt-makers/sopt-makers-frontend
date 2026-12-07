@@ -1,7 +1,7 @@
 import { useDisplay } from '@hook/useDisplay';
 import { spacing } from '@sopt-mds/design-tokens';
 import { Chip } from '@sopt-mds/ui';
-import { useController } from 'react-hook-form';
+import { useController, useFormContext } from 'react-hook-form';
 import { styled } from 'stitches.config';
 
 import { SDescription, SField, SFieldHeader, SLabel, SRequired } from './style';
@@ -9,6 +9,7 @@ import type { RegisterFormValues } from './values';
 import { MAP_CATEGORIES } from './values';
 
 const CategoryField = () => {
+  const { clearErrors } = useFormContext<RegisterFormValues>();
   const { isMobile } = useDisplay();
   const { field } = useController<RegisterFormValues, 'category'>({ name: 'category' });
 
@@ -27,7 +28,14 @@ const CategoryField = () => {
             size={isMobile ? 'small' : 'medium'}
             type='outlined'
             checked={field.value === value}
-            onCheckedChange={() => field.onChange(value)}
+            onCheckedChange={() => {
+              field.onChange(value);
+              clearErrors(
+                value === 'ACCOMMODATION'
+                  ? 'description'
+                  : ['capacity', 'nights', 'totalPriceInManwon', 'goodPoint', 'badPoint', 'reservationLink'],
+              );
+            }}
             onBlur={field.onBlur}
           >
             {label}

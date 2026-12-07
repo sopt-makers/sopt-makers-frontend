@@ -4,11 +4,12 @@ import { useController } from 'react-hook-form';
 import type { RegisterFormValues } from './values';
 
 const NameField = () => {
-  const { field } = useController<RegisterFormValues, 'name'>({ name: 'name' });
+  const { field, fieldState } = useController<RegisterFormValues, 'name'>({ name: 'name' });
 
   return (
     <TextField
       {...field}
+      errorMessage={fieldState.error?.message}
       label='장소 이름'
       required
       description='체인점의 경우, 정확한 지점명을 입력해 주세요.'

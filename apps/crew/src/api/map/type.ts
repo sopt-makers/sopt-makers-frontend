@@ -1,8 +1,5 @@
 import type { paths } from '@/__generated__/schema';
 
-export type GetSearchSubwayResponse =
-  paths['/api/v2/map/search/subway']['get']['responses']['200']['content']['application/json;charset=UTF-8'];
-
 export type PostSoptMap = {
   request: paths['/api/v2/map']['post']['requestBody']['content']['application/json;charset=UTF-8'];
   response: paths['/api/v2/map']['post']['responses']['200']['content']['application/json;charset=UTF-8'];

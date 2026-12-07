@@ -12,12 +12,20 @@ import { usePlaceSearch } from './usePlaceSearch';
 import type { RegisterFormValues } from './values';
 
 const PlaceField = () => {
-  const { register, setValue, trigger } = useFormContext<RegisterFormValues>();
+  const {
+    setValue,
+    trigger,
+    clearErrors,
+    formState: { errors },
+  } = useFormContext<RegisterFormValues>();
   const { field } = useController<RegisterFormValues, 'placeQuery'>({ name: 'placeQuery' });
   const { field: addressField, fieldState } = useController<RegisterFormValues, 'roadAddress'>({
     name: 'roadAddress',
-    rules: { required: '검색 결과에서 장소나 주소를 선택해 주세요.' },
   });
+  const { field: detailField, fieldState: detailState } = useController<RegisterFormValues, 'detailAddress'>({
+    name: 'detailAddress',
+  });
+  const placeError = fieldState.error ?? errors.kakaoPlaceName ?? errors.kakaoLink;
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const listId = useId();
@@ -37,10 +45,12 @@ const PlaceField = () => {
   };
 
   const handleQueryChange = (value: string) => {
-    field.onChange(value);
-    setValue('roadAddress', '', { shouldDirty: true, shouldValidate: fieldState.isTouched });
     setValue('kakaoPlaceName', '', { shouldDirty: true });
     setValue('kakaoLink', '', { shouldDirty: true });
+    setValue('naverLink', '', { shouldDirty: true });
+    setValue('roadAddress', '', { shouldDirty: true });
+    clearErrors(['roadAddress', 'kakaoPlaceName', 'kakaoLink']);
+    field.onChange(value);
     setOpen(Boolean(value.trim()));
     setActiveIndex(-1);
   };
@@ -55,9 +65,11 @@ const PlaceField = () => {
 
   const handleSelectResult = (option: PlaceSearchOption) => {
     field.onChange(option.roadAddress);
-    setValue('roadAddress', option.roadAddress, { shouldDirty: true, shouldValidate: true });
     setValue('kakaoPlaceName', option.kakaoLink ? option.name : '', { shouldDirty: true });
     setValue('kakaoLink', option.kakaoLink, { shouldDirty: true });
+    setValue('naverLink', '', { shouldDirty: true });
+    setValue('roadAddress', option.roadAddress, { shouldDirty: true });
+    void trigger(['roadAddress', 'kakaoPlaceName', 'kakaoLink']);
     closeSearchPanel();
   };
 
@@ -107,8 +119,8 @@ const PlaceField = () => {
             aria-expanded={showPanel}
             aria-controls={showResults ? listId : undefined}
             aria-activedescendant={showResults && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
-            aria-invalid={Boolean(fieldState.error)}
-            aria-describedby={fieldState.error ? errorId : undefined}
+            aria-invalid={Boolean(placeError)}
+            aria-describedby={placeError ? errorId : undefined}
             autoComplete='off'
             onValueChange={handleQueryChange}
             onFocus={handleFocus}
@@ -136,12 +148,18 @@ const PlaceField = () => {
             </SDropdown>
           )}
         </SSearchContainer>
-        {fieldState.error && (
+        {placeError && (
           <SError id={errorId} role='alert'>
-            {fieldState.error.message}
+            {placeError.message}
           </SError>
         )}
-        <TextField {...register('detailAddress')} placeholder='상세 주소 입력' aria-label='상세 주소 입력' />
+        <TextField
+          {...detailField}
+          errorMessage={detailState.error?.message}
+          maxLength={100}
+          placeholder='상세 주소 입력'
+          aria-label='상세 주소 입력'
+        />
       </SPlaceInputs>
     </SField>
   );

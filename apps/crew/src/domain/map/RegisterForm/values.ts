@@ -1,5 +1,3 @@
-import type { FormType } from '../Form/type';
-
 export const MAP_CATEGORIES = [
   { value: 'ACCOMMODATION', label: '숙소' },
   { value: 'FOOD', label: '맛집' },
@@ -23,6 +21,7 @@ export interface RegisterFormValues {
   roadAddress: string;
   kakaoPlaceName: string;
   kakaoLink: string;
+  naverLink: string;
   detailAddress: string;
 }
 
@@ -40,12 +39,6 @@ export const EMPTY_REGISTER_VALUES: RegisterFormValues = {
   roadAddress: '',
   kakaoPlaceName: '',
   kakaoLink: '',
+  naverLink: '',
   detailAddress: '',
 };
-
-export const toRegisterFormValues = (data: FormType): RegisterFormValues => ({
-  ...EMPTY_REGISTER_VALUES,
-  name: data.name,
-  description: data.description,
-  category: data.category.value === '음식점' ? 'FOOD' : data.category.value === '카페' ? 'CAFE' : 'ETC',
-});

@@ -7,7 +7,6 @@ const MapQueryKey = {
   infiniteList: (params?: Omit<GetMapList['request'], 'page'>) =>
     [...MapQueryKey.list({ ...params, page: 1 }), 'infinite'] as const,
   markers: (params?: GetMapMarkers['request']) => [...MapQueryKey.all(), 'markers', params] as const,
-  searchSubway: (query: string) => [...MapQueryKey.all(), 'searchSubway', query] as const,
   event: (soptMapId: number) => [...MapQueryKey.all(), 'event', soptMapId] as const,
   eventGift: (soptMapId: number) => [...MapQueryKey.all(), 'eventGift', soptMapId] as const,
 };

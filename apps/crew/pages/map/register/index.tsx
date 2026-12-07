@@ -1,30 +1,21 @@
-// import FirstRegisterEvent from '@domain/map/FirstRegisterEvent';
+import { usePostSoptMapMutation } from '@api/map/mutation';
 import RegisterForm from '@domain/map/RegisterForm';
-// import { useState } from 'react';
+import type { RegisterFormValues } from '@domain/map/RegisterForm/values';
+import { useRouter } from 'next/router';
 
-const MapPage = () => {
-  // const [firstRegister, setFirstRegister] = useState({
-  //   isRegistered: false,
-  //   id: undefined as number | undefined,
-  // });
+const MapRegisterPage = () => {
+  const router = useRouter();
+  const { mutateAsync, isPending } = usePostSoptMapMutation();
 
-  // const handleFirstRegistered = (id?: number) => {
-  //   setFirstRegister({
-  //     isRegistered: true,
-  //     id,
-  //   });
-  // };
+  const handleSubmit = (values: RegisterFormValues) =>
+    mutateAsync(values).then(
+      async () => {
+        await router.push('/map');
+      },
+      () => undefined,
+    );
 
-  // if (firstRegister.isRegistered && firstRegister.id) {
-  //   return <FirstRegisterEvent mapId={firstRegister.id} />;
-  // }
-
-  return (
-    <>
-      <RegisterForm mode='create' />
-      {/* <RegisterForm onFirstRegistered={handleFirstRegistered} /> */}
-    </>
-  );
+  return <RegisterForm mode='create' onSubmit={handleSubmit} isPending={isPending} />;
 };
 
-export default MapPage;
+export default MapRegisterPage;
