@@ -20,6 +20,9 @@ export interface RegisterFormValues {
   badPoint: string;
   reservationLink: string;
   placeQuery: string;
+  roadAddress: string;
+  kakaoPlaceName: string;
+  kakaoLink: string;
   detailAddress: string;
 }
 
@@ -34,6 +37,9 @@ export const EMPTY_REGISTER_VALUES: RegisterFormValues = {
   badPoint: '',
   reservationLink: '',
   placeQuery: '',
+  roadAddress: '',
+  kakaoPlaceName: '',
+  kakaoLink: '',
   detailAddress: '',
 };
 
