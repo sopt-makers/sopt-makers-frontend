@@ -39,17 +39,17 @@ const CrewTab = ({ children, className }: CrewTabProps) => {
           <TabList.Item text='mine'>내 모임</TabList.Item>
         </SLink>
         <SLink href='/settlement'>
-          <TabList.Item text='settlement'>
+          <TabList.Item text='settlement'>회식</TabList.Item>
+        </SLink>
+        <SLink href='/map' onClick={() => ampli.clickNavbarGroup({ menu: '솝맵' })}>
+          <TabList.Item text='map'>
             <div style={{ display: 'flex', alignItems: 'center', gap: spacing.s4 }}>
-              회식
+              솝맵
               <Tag size='small' shape='pill' variant='primary' type='subtle'>
                 New
               </Tag>
             </div>
           </TabList.Item>
-        </SLink>
-        <SLink href='/map' onClick={() => ampli.clickNavbarGroup({ menu: '솝맵' })}>
-          <TabList.Item text='map'>솝맵</TabList.Item>
         </SLink>
       </SScrollableTabList>
       {children && <SActions>{children}</SActions>}
