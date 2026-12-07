@@ -1,24 +1,35 @@
 import { colors, spacing, typography } from '@sopt-mds/design-tokens';
 import { IconInfoCircleOutlined } from '@sopt-mds/icons';
 import { TextArea, TextField } from '@sopt-mds/ui';
+import type { FocusEvent } from 'react';
+import { useState } from 'react';
 import { useController, useFormContext, useWatch } from 'react-hook-form';
 import { styled } from 'stitches.config';
 
+import { STAY_PAIR_ERROR } from './schema';
 import { SDescription, SField, SFieldHeader, SLabel } from './style';
 import type { RegisterFormValues } from './values';
 
 const AccommodationFields = () => {
   const {
     register,
-    formState: { touchedFields },
+    trigger,
+    formState: { errors },
   } = useFormContext<RegisterFormValues>();
-  const [nights, totalPriceInManwon, goodPoint, badPoint, reservationLink] = useWatch<
+  const [goodPoint, badPoint, reservationLink] = useWatch<
     RegisterFormValues,
-    ['nights', 'totalPriceInManwon', 'goodPoint', 'badPoint', 'reservationLink']
-  >({ name: ['nights', 'totalPriceInManwon', 'goodPoint', 'badPoint', 'reservationLink'] });
+    ['goodPoint', 'badPoint', 'reservationLink']
+  >({ name: ['goodPoint', 'badPoint', 'reservationLink'] });
+  const [isStayFocused, setIsStayFocused] = useState(false);
   const hasStayError =
-    Boolean(touchedFields.nights || touchedFields.totalPriceInManwon) &&
-    Boolean(nights) !== Boolean(totalPriceInManwon);
+    !isStayFocused &&
+    (errors.nights?.message === STAY_PAIR_ERROR || errors.totalPriceInManwon?.message === STAY_PAIR_ERROR);
+
+  const handleStayBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    setIsStayFocused(false);
+    void trigger(['nights', 'totalPriceInManwon']);
+  };
 
   return (
     <>
@@ -40,7 +51,7 @@ const AccommodationFields = () => {
           <SLabel id='map-stay-label'>숙박 정보</SLabel>
           <SDescription>숙박 일수와 당시 결제한 숙박비 총액을 입력해 주세요.</SDescription>
         </SFieldHeader>
-        <SNumberRow>
+        <SNumberRow onFocus={() => setIsStayFocused(true)} onBlur={handleStayBlur}>
           <NumberField name='nights' label='숙박 일수' placeholder='숙박 일수' unit='박' error={hasStayError} />
           <NumberField
             name='totalPriceInManwon'
@@ -56,13 +67,15 @@ const AccommodationFields = () => {
         {hasStayError && (
           <SStayError id='map-stay-error' role='alert'>
             <IconInfoCircleOutlined width={14} height={14} aria-hidden />
-            숙박비와 숙박 일수를 함께 입력해 주세요.
+            {STAY_PAIR_ERROR}
           </SStayError>
         )}
       </SField>
       <TextArea
         {...register('goodPoint')}
         value={goodPoint}
+        error={Boolean(errors.goodPoint)}
+        helperText={errors.goodPoint?.message}
         label='좋아요'
         required
         placeholder='ex. 가격이 저렴하고 인프라가 좋아요'
@@ -73,6 +86,8 @@ const AccommodationFields = () => {
       <TextArea
         {...register('badPoint')}
         value={badPoint}
+        error={Boolean(errors.badPoint)}
+        helperText={errors.badPoint?.message}
         label='아쉬워요'
         required
         placeholder='ex. 2층 층고가 낮고 엘레베이터가 없어요.'
@@ -83,6 +98,8 @@ const AccommodationFields = () => {
       <TextField
         {...register('reservationLink')}
         value={reservationLink}
+        errorMessage={errors.reservationLink?.message}
+        maxLength={1000}
         label='예약 링크'
         required
         description='에어비앤비, 아고다 등 숙소 예약을 진행한 링크를 입력해 주세요.'
@@ -119,7 +136,8 @@ const NumberField = ({
   decimalScale,
   thousandSeparator = false,
 }: NumberFieldProps) => {
-  const { field } = useController<RegisterFormValues, NumberFieldProps['name']>({ name });
+  const { field, fieldState } = useController<RegisterFormValues, NumberFieldProps['name']>({ name });
+  const inputError = fieldState.error?.message === STAY_PAIR_ERROR ? undefined : fieldState.error;
   const [integer = '', decimal] = field.value.split('.');
   const displayInteger = thousandSeparator ? integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : integer;
   const displayValue = displayInteger + (allowDecimal && decimal !== undefined ? `.${decimal}` : '');
@@ -148,7 +166,8 @@ const NumberField = ({
         if (event.key === 'Enter') event.preventDefault();
       }}
       aria-label={`${label} (${unit})`}
-      error={error}
+      error={error || Boolean(inputError)}
+      helperText={inputError?.message}
       inputMode={allowDecimal ? 'decimal' : 'numeric'}
       placeholder={placeholder}
       autoComplete='off'

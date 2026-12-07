@@ -6,11 +6,13 @@ import type { RegisterFormValues } from './values';
 
 const DescriptionField = () => {
   const { isMobile } = useDisplay();
-  const { field } = useController<RegisterFormValues, 'description'>({ name: 'description' });
+  const { field, fieldState } = useController<RegisterFormValues, 'description'>({ name: 'description' });
 
   return (
     <TextArea
       {...field}
+      error={Boolean(fieldState.error)}
+      helperText={fieldState.error?.message}
       label='한줄 소개'
       required
       placeholder={

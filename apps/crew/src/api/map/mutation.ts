@@ -1,9 +1,9 @@
-import type { FormType } from '@domain/map/Form/type';
+import type { RegisterFormValues } from '@domain/map/RegisterForm/values';
 import { useToast } from '@sopt-makers/ui';
 import type { InfiniteData } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { produce } from 'immer';
-import router from 'next/router';
 
 import { deleteMap, postSoptMap, putMapRecommendation, putSoptMap } from '.';
 import MapQueryKey from './MapQueryKey';
@@ -11,12 +11,24 @@ import { serializeSoptMapData } from './serialize';
 import type { GetMapList } from './type';
 import { visitMapCache } from './util';
 
+const getMapSaveErrorMessage = (error: unknown) => {
+  if (isAxiosError<{ errorCode?: string }>(error)) {
+    const status = error.response?.status;
+    if (status === 400 && error.response?.data?.errorCode) return error.response.data.errorCode;
+    if (status === 401) return '로그인이 필요합니다. 다시 로그인해주세요.';
+    if (status === 403) return '장소를 저장할 권한이 없습니다.';
+    if (status === 404) return '장소를 찾을 수 없습니다.';
+    if (status === 409) return '장소 정보가 변경되었습니다. 새로고침 후 다시 시도해주세요.';
+  }
+  return '장소를 저장하지 못했습니다. 잠시 후 다시 시도해주세요.';
+};
+
 export const usePostSoptMapMutation = () => {
   const queryClient = useQueryClient();
   const { open } = useToast();
 
   return useMutation({
-    mutationFn: (formData: FormType) => postSoptMap(serializeSoptMapData(formData)),
+    mutationFn: (formData: RegisterFormValues) => postSoptMap(serializeSoptMapData(formData)),
     onSuccess: () => {
       open({
         icon: 'success',
@@ -24,8 +36,8 @@ export const usePostSoptMapMutation = () => {
       });
       queryClient.invalidateQueries({ queryKey: MapQueryKey.all() });
     },
-    onError: () => {
-      alert('이미 등록된 장소가 있습니다');
+    onError: (error) => {
+      alert(getMapSaveErrorMessage(error));
     },
   });
 };
@@ -35,17 +47,16 @@ export const usePutSoptMapMutation = (soptMapId: number) => {
   const { open } = useToast();
 
   return useMutation({
-    mutationFn: (formData: FormType) => putSoptMap(serializeSoptMapData(formData), soptMapId),
+    mutationFn: (formData: RegisterFormValues) => putSoptMap(serializeSoptMapData(formData), soptMapId),
     onSuccess: () => {
       open({
         icon: 'success',
         content: '장소를 수정했습니다.',
       });
       queryClient.invalidateQueries({ queryKey: MapQueryKey.all() });
-      router.push(`/map`);
     },
-    onError: () => {
-      alert('솝맵을 수정하지 못했습니다.');
+    onError: (error) => {
+      alert(getMapSaveErrorMessage(error));
     },
   });
 };

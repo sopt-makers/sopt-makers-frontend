@@ -1,4 +1,4 @@
-import type { FormType } from '@domain/map/Form/type';
+import type { RegisterFormValues } from '@domain/map/RegisterForm/values';
 import {
   useCategoriesParams,
   usePageParams,
@@ -7,18 +7,11 @@ import {
 } from '@hook/queryString/custom';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
-import { getMapDetail, getMapEvent, getMapEventGift, getMapList, getMapMarkers, getSearchSubway } from '.';
+import { getMapDetail, getMapEvent, getMapEventGift, getMapList, getMapMarkers } from '.';
 import { SERVER_CATEGORY_MAP } from './constant';
 import { deserializeSoptMapData } from './deserialize';
 import MapQueryKey from './MapQueryKey';
 import type { GetMapDetail, GetMapEvent, GetMapEventGift, GetMapList, GetMapMarkers } from './type';
-
-export const useSearchSubwayQueryOption = (query: string) => {
-  return queryOptions({
-    queryKey: MapQueryKey.searchSubway(query),
-    queryFn: () => getSearchSubway(query),
-  });
-};
 
 type MapListRequest = NonNullable<GetMapList['request']>;
 
@@ -98,7 +91,7 @@ export const useMapEventGiftQueryOption = (soptMapId: number) => {
 };
 
 export const useMapDetailQueryOption = (soptMapId: number) => {
-  return queryOptions<GetMapDetail['response'], Error, FormType>({
+  return queryOptions<GetMapDetail['response'], Error, RegisterFormValues>({
     queryKey: MapQueryKey.detail(soptMapId),
     queryFn: () => getMapDetail({ soptMapId }),
     select: (res) => deserializeSoptMapData(res),
