@@ -1,29 +1,30 @@
 import { useStationKeywordParams } from '@hook/queryString/custom';
 import { SearchField } from '@sopt-makers/ui';
-import { useRouter } from 'next/router';
-import { useState } from 'react';
 import { styled } from 'stitches.config';
 
-function Search() {
-  const { setValue: setStationKeyword, deleteKey } = useStationKeywordParams();
-  const router = useRouter();
-  const searchQuery = String(router.query.search || '');
-  const [inputValue, setInputValue] = useState(searchQuery);
+interface SearchProps {
+  draft: string | undefined;
+  onDraftChange: (draft: string | undefined) => void;
+}
+
+function Search({ draft, onDraftChange }: SearchProps) {
+  const { value: station, setValue: setStationKeyword, deleteKey } = useStationKeywordParams();
+  const inputValue = draft ?? station ?? '';
 
   return (
     <SSearchField
       placeholder='주변 지하철역을 검색해 보세요'
       value={inputValue}
       onChange={(e) => {
-        setInputValue(e.target.value);
+        onDraftChange(e.target.value);
         if (!e.target.value) deleteKey();
       }}
       onSubmit={() => {
-        setStationKeyword(inputValue);
-        setInputValue(inputValue);
+        setStationKeyword(inputValue.trim());
+        onDraftChange(undefined);
       }}
       onReset={() => {
-        setInputValue('');
+        onDraftChange(undefined);
         deleteKey();
       }}
     />

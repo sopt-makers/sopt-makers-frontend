@@ -4,6 +4,7 @@ import MobileMapContainer from '@domain/map/List/MobileMapContainer';
 import { useDisplay } from '@hook/useDisplay';
 import CrewTab from '@shared/CrewTab';
 import FloatingButton from '@shared/FloatingButton';
+import { spacing } from '@sopt-mds/design-tokens';
 import { Suspense, useEffect } from 'react';
 import { styled } from 'stitches.config';
 
@@ -18,8 +19,10 @@ const MapPage = () => {
 
   return (
     <>
-      <SCrewTab />
-      <Suspense fallback={<Loader />}>{isMobile ? <MobileMapContainer /> : <DesktopMapContainer />}</Suspense>
+      <SMapLayout>
+        <SCrewTab />
+        <Suspense fallback={<Loader />}>{isMobile ? <MobileMapContainer /> : <DesktopMapContainer />}</Suspense>
+      </SMapLayout>
       <FloatingButton />
     </>
   );
@@ -39,5 +42,20 @@ const SCrewTab = styled(CrewTab, {
     left: 'auto',
     transform: 'none',
     width: '100%',
+  },
+});
+
+const SMapLayout = styled('main', {
+  'marginInline': 'auto',
+  '@desktop': {
+    maxWidth: '790px',
+  },
+  '@tablet': {
+    maxWidth: '730px',
+  },
+  '@mobile': {
+    width: `calc(100vw - ${spacing.s32})`,
+    maxWidth: 'none',
+    marginLeft: `calc(50% - 50vw + ${spacing.s16})`,
   },
 });
