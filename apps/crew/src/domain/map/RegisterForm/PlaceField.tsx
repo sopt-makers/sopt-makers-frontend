@@ -78,7 +78,10 @@ const PlaceField = () => {
       event.preventDefault();
       const option = options[activeIndex];
       if (showResults && option) handleSelectResult(option);
-      else if (!addressField.value) setOpen(true);
+      else if (!addressField.value) {
+        setOpen(true);
+        if (status === 'error') retry();
+      }
     }
   };
 
@@ -124,15 +127,10 @@ const PlaceField = () => {
               ) : (
                 <SStatus role='status'>
                   {status === 'error'
-                    ? '검색에 실패했어요. 다시 시도해 주세요.'
+                    ? '검색에 실패했어요. Enter 또는 검색 키로 다시 시도해 주세요.'
                     : status === 'success'
                       ? '도로명 주소가 있는 검색 결과가 없어요.'
                       : '검색 중이에요.'}
-                  {status === 'error' && (
-                    <SRetry type='button' onClick={retry}>
-                      다시 시도
-                    </SRetry>
-                  )}
                 </SStatus>
               )}
             </SDropdown>
@@ -158,15 +156,10 @@ const SDropdown = styled('div', { position: 'absolute', top: 'calc(100% + 6px)',
 
 const SStatus = styled('div', {
   ...typography.body2,
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-start',
-  gap: spacing.s8,
   padding: spacing.s16,
   borderRadius: '13px',
   border: `1px solid ${colors.stroke.neutral.subtle}`,
   background: colors.bg.layer.basement,
   color: colors.fg.neutral.default,
 });
-const SRetry = styled('button', { ...typography.label3, textDecoration: 'underline', color: colors.fg.neutral.bold });
 const SError = styled('p', { ...typography.body3, color: colors.fg.danger.default });
