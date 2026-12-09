@@ -1,27 +1,60 @@
+import type { GetMapMarkers } from '@api/map/type';
 import { useStationKeywordParams } from '@hook/queryString/custom';
 import { colors, radius, spacing } from '@sopt-mds/design-tokens';
 import { ErrorBoundary, useErrorBoundary } from '@suspensive/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { styled } from 'stitches.config';
 
 import { loadKakaoMapsSdk } from './loadKakaoMapsSdk';
 import PlacePin from './PlacePin';
 import { searchStationPosition } from './searchStationPosition';
-import type { MapInstance, PinPlace } from './types';
+import { toPinPlaces } from './toPinPlaces';
+import type { KakaoMaps, MapInstance } from './types';
+
+const SELECTED_PIN_MAP_LEVEL = 3;
+const ZOOM_ANIMATION_DURATION_MS = 400;
 
 interface KakaoMapProps {
-  places?: readonly PinPlace[];
-  selectedPlaceId?: number;
-  onSelectPlace?: (placeId: number) => void;
+  markers: GetMapMarkers['response']['markers'];
+  selectedPlace?: { id: number };
+  onSelectPlace: (placeId: number) => void;
 }
 
 const seoulCityHall = { latitude: 37.5665, longitude: 126.978 };
 
-function KakaoMapView({ places, selectedPlaceId, onSelectPlace }: KakaoMapProps) {
-  const [map, setMap] = useState<MapInstance | null>(null);
+function KakaoMapView({ markers, selectedPlace, onSelectPlace }: KakaoMapProps) {
+  const [loadedMap, setLoadedMap] = useState<{ map: MapInstance; maps: KakaoMaps }>();
+  const map = loadedMap?.map;
   const containerRef = useRef<HTMLDivElement>(null);
   const { setError } = useErrorBoundary();
   const { value: stationKeyword } = useStationKeywordParams();
+
+  const places = useMemo(() => toPinPlaces(markers), [markers]);
+  const selectedPin = places.find((place) => place.id === selectedPlace?.id);
+
+  useEffect(
+    function centerMapOnSelectedPin() {
+      if (!loadedMap || !selectedPin) return;
+      const { map, maps } = loadedMap;
+      const position = new maps.LatLng(selectedPin.latitude, selectedPin.longitude);
+      if (map.getLevel() === SELECTED_PIN_MAP_LEVEL) {
+        map.panTo(position);
+        return;
+      }
+
+      const panAfterZoom = () => {
+        maps.event.removeListener(map, 'idle', panAfterZoom);
+        map.panTo(position);
+      };
+      maps.event.addListener(map, 'idle', panAfterZoom);
+      map.setLevel(SELECTED_PIN_MAP_LEVEL, {
+        anchor: position,
+        animate: { duration: ZOOM_ANIMATION_DURATION_MS },
+      });
+      return () => maps.event.removeListener(map, 'idle', panAfterZoom);
+    },
+    [loadedMap, selectedPlace, selectedPin],
+  );
 
   useEffect(
     function moveCenterToSearchedStation() {
@@ -47,12 +80,13 @@ function KakaoMapView({ places, selectedPlaceId, onSelectPlace }: KakaoMapProps)
       .then((maps) => {
         const container = containerRef.current;
         if (cancelled || !container) return;
-        setMap(
-          new maps.Map(container, {
+        setLoadedMap({
+          maps,
+          map: new maps.Map(container, {
             center: new maps.LatLng(seoulCityHall.latitude, seoulCityHall.longitude),
             level: 6,
           }),
-        );
+        });
       })
       .catch((cause: unknown) => {
         if (!cancelled) setError(new Error('카카오맵을 불러오지 못했어요.', { cause }));
@@ -66,13 +100,12 @@ function KakaoMapView({ places, selectedPlaceId, onSelectPlace }: KakaoMapProps)
     <>
       <SMap ref={containerRef} role='region' aria-label='솝맵 지도' />
       {map &&
-        onSelectPlace &&
-        places?.map((place) => (
+        places.map((place) => (
           <PlacePin
             key={place.id}
             map={map}
             place={place}
-            isSelected={selectedPlaceId === place.id}
+            isSelected={selectedPlace?.id === place.id}
             onSelect={onSelectPlace}
           />
         ))}

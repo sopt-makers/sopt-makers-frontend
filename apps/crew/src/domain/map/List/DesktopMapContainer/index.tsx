@@ -1,7 +1,6 @@
 import { getMapListPage, useMapListQueryOption, useMapMarkersQueryOption } from '@api/map/query';
 import Filter from '@domain/map/Filter';
 import KakaoMap from '@domain/map/KakaoMap';
-import { toPinPlaces } from '@domain/map/KakaoMap/toPinPlaces';
 import Pagination from '@domain/map/Pagination';
 import { usePageParams } from '@hook/queryString/custom';
 import { usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query';
@@ -22,7 +21,7 @@ const DesktopMapContainer = () => {
   const { data: mapList } = useSuspenseQuery(useMapListQueryOption());
   const markers = useQuery(markersQueryOption).data?.markers ?? [];
   const { value: page, setValue: setPage } = usePageParams();
-  const [selectedPlaceId, setSelectedPlaceId] = useState<number>();
+  const [selectedPlace, setSelectedPlace] = useState<{ id: number }>();
   const pendingScrollPlaceId = useRef<number>();
   const currentPage = Number(page) || 1;
 
@@ -35,13 +34,13 @@ const DesktopMapContainer = () => {
   );
 
   function selectPin(placeId: number) {
-    if (selectedPlaceId === placeId) {
+    if (selectedPlace?.id === placeId) {
       pendingScrollPlaceId.current = undefined;
-      setSelectedPlaceId(undefined);
+      setSelectedPlace(undefined);
       return;
     }
 
-    setSelectedPlaceId(placeId);
+    setSelectedPlace({ id: placeId });
     const marker = markers.find((marker) => marker.id === placeId);
     const targetPage = getMapListPage(marker?.order ?? 0);
     if (targetPage === currentPage) {
@@ -55,8 +54,12 @@ const DesktopMapContainer = () => {
   return (
     <>
       <Filter placeCount={mapList.meta.itemCount} />
-      <KakaoMap places={toPinPlaces(markers)} selectedPlaceId={selectedPlaceId} onSelectPlace={selectPin} />
-      <MapList mapList={mapList.soptMaps} selectedPlaceId={selectedPlaceId} onSelectPlace={setSelectedPlaceId} />
+      <KakaoMap markers={markers} selectedPlace={selectedPlace} onSelectPlace={selectPin} />
+      <MapList
+        mapList={mapList.soptMaps}
+        selectedPlaceId={selectedPlace?.id}
+        onSelectPlace={(id) => setSelectedPlace({ id })}
+      />
 
       <SPageWrapper>
         <Pagination totalPageLength={mapList.meta.pageCount} currentPage={currentPage} onPageChange={setPage} />

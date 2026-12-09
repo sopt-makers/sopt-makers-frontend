@@ -16,14 +16,22 @@ const OrderFilter = ({ value, options, onChange }: OrderFilterProps) => {
       <SelectV2.Trigger>
         <StyledTriggerContent icon={<StyledIconSwitchVertical />} />
       </SelectV2.Trigger>
-      <SelectV2.Menu>
+      <StyledMenu>
         {options.map((option) => (
           <SelectV2.MenuItem key={option.value} option={option} />
         ))}
-      </SelectV2.Menu>
+      </StyledMenu>
     </SelectV2.Root>
   );
 };
+
+//TODO: mds 2.0 PR 머지되면 적용
+const StyledMenu = styled(SelectV2.Menu, {
+  '&&': {
+    width: '120px',
+    minWidth: '120px',
+  },
+});
 
 const StyledIconSwitchVertical = styled(IconSwitchVertical, {
   width: '20px',

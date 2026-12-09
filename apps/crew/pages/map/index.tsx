@@ -19,8 +19,8 @@ const MapPage = () => {
 
   return (
     <>
+      <SCrewTab />
       <SMapLayout>
-        <SCrewTab />
         <Suspense fallback={<Loader />}>{isMobile ? <MobileMapContainer /> : <DesktopMapContainer />}</Suspense>
       </SMapLayout>
       <FloatingButton />
