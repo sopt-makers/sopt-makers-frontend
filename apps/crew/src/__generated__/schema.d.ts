@@ -937,10 +937,19 @@ export interface components {
        */
       detailAddress?: string;
     };
+    /** @description 솝맵 등록/수정 응답 */
     CreateSoptMapResponse: {
-      /** Format: int64 */
-      id?: number;
-      firstRegistered?: boolean;
+      /**
+       * Format: int64
+       * @description 솝맵 ID
+       * @example 1
+       */
+      id: number;
+      /**
+       * @description 유저의 첫 솝맵 등록 여부 (수정 시에는 항상 false)
+       * @example true
+       */
+      firstRegistered: boolean;
     };
     ToggleSoptMapResponse: {
       /** Format: int64 */
@@ -1776,6 +1785,15 @@ export interface components {
        * @example false
        */
       hasActivities: boolean;
+      /**
+       * @description 유저가 활동한 모든 기수 (중복 제거, 최신 기수부터 내림차순 정렬). 첫 번째 값이 가장 최근 활동 기수이며, 활동이 없으면 빈 배열
+       * @example [
+       *   37,
+       *   36,
+       *   35
+       * ]
+       */
+      generations: number[];
     };
     /** @description 멘션 유저 조회 응답 Dto */
     UserV2GetAllMentionUserDto: {

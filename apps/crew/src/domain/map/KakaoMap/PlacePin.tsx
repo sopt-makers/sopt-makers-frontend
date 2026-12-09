@@ -1,3 +1,4 @@
+import { getCategoryLabel } from '@api/map/constant';
 import AccommodationPin from '@assets/svg/map-pin/accommodation.svg?rect';
 import CafePin from '@assets/svg/map-pin/cafe.svg?rect';
 import OtherPin from '@assets/svg/map-pin/other.svg?rect';
@@ -6,6 +7,8 @@ import { colors, spacing, typography } from '@sopt-mds/design-tokens';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { styled } from 'stitches.config';
+
+import { ampli } from '@/ampli';
 
 import type { MapInstance, PinPlace } from './types';
 
@@ -50,8 +53,16 @@ export default function PlacePin({ map, place, isSelected, onSelect }: PlacePinP
     [map, latitude, longitude, content],
   );
 
+  const handleClick = () => {
+    ampli.clickSoptmapMarker({
+      place_id: id,
+      soptmap_category: getCategoryLabel(place.category),
+    });
+    onSelect(id);
+  };
+
   return createPortal(
-    <SPin type='button' aria-label={placeName} aria-pressed={isSelected} onClick={() => onSelect(id)}>
+    <SPin type='button' aria-label={placeName} aria-pressed={isSelected} onClick={handleClick}>
       <Icon aria-hidden='true' />
       {isSelected && <SPlaceName>{placeName}</SPlaceName>}
     </SPin>,
