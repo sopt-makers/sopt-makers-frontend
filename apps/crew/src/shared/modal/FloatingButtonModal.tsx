@@ -50,8 +50,7 @@ const FloatingButtonModal = ({ isActive, onClose }: FloatingButtonModalProps) =>
   };
 
   const handleMapRegisterButtonClick = () => {
-    // TODO: 솝맵 등록 페이지 ampli 이벤트 추가
-    // ampli.clickMapRegister({ location: router.pathname });
+    ampli.clickSoptmapRegister();
     router.push('/map/register');
   };
 
