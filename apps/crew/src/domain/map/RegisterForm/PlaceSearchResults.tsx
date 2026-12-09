@@ -49,14 +49,28 @@ const PlaceSearchResults = ({ id, options, activeIndex, onActiveChange, onSelect
 export default PlaceSearchResults;
 
 const SResults = styled('div', {
-  position: 'relative',
-  height: '170px',
-  overflowY: 'auto',
-  overscrollBehavior: 'contain',
-  padding: spacing.s8,
-  border: `1px solid ${colors.stroke.neutral.subtle}`,
-  borderRadius: '13px',
-  background: colors.bg.layer.basement,
+  'position': 'relative',
+  'height': '170px',
+  'overflowY': 'auto',
+  'overscrollBehavior': 'contain',
+  'padding': spacing.s8,
+  'border': `1px solid ${colors.stroke.neutral.subtle}`,
+  'borderRadius': '13px',
+  'background': colors.bg.layer.basement,
+  'colorScheme': 'dark',
+  'scrollbarWidth': 'thin',
+  'scrollbarColor': `${colors.fg.neutral.subtle} ${colors.bg.layer.default}`,
+  '&::-webkit-scrollbar': {
+    width: '8px',
+  },
+  '&::-webkit-scrollbar-track': {
+    backgroundColor: colors.bg.layer.default,
+    borderRadius: radius.r8,
+  },
+  '&::-webkit-scrollbar-thumb': {
+    backgroundColor: colors.fg.neutral.subtle,
+    borderRadius: radius.r8,
+  },
 });
 
 const SOption = styled('button', {
