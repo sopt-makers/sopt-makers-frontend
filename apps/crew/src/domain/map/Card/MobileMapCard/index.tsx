@@ -130,6 +130,11 @@ const SContainer = styled('article', {
   'background': colors.base.gray950,
   'border': `1px solid ${colors.base.gray600}`,
   'borderRadius': radius.r16,
+  '@media (hover: hover)': {
+    '&:hover:not([data-selected=true]):not(:focus-within)': {
+      background: colors.base.gray900,
+    },
+  },
   '&[data-selected=true], &:focus-within': {
     borderColor: colors.base.gray300,
   },

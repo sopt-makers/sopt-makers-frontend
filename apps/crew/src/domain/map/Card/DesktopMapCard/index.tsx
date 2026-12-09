@@ -110,7 +110,8 @@ const SContainer = styled('article', {
   'gridTemplateColumns': 'minmax(0, 1fr) auto',
   'gridTemplateAreas': '"summary links" "divider divider" "review recommend"',
   'alignItems': 'center',
-  'gap': spacing.s14,
+  'rowGap': spacing.s14,
+  'columnGap': spacing.s16,
   'padding': `${spacing.s16} ${spacing.s24}`,
   'background': colors.base.gray950,
   'border': `1px solid ${colors.base.gray800}`,
@@ -121,8 +122,13 @@ const SContainer = styled('article', {
     height: '1px',
     background: colors.base.gray800,
   },
-  '&[data-selected=true], &:hover, &:focus-within': {
-    borderColor: colors.base.gray300,
+  '@media (hover: hover)': {
+    '&:hover:not([data-selected=true]):not(:focus-within)': {
+      background: colors.base.gray900,
+    },
+  },
+  '&[data-selected=true], &:focus-within': {
+    borderColor: colors.stroke.neutral.defaultFocused,
   },
 });
 
@@ -155,7 +161,7 @@ const SHeading = styled('div', {
 });
 
 const SSubwayStation = styled('span', {
-  ...typography.title5,
+  ...typography.label2,
   color: colors.base.gray300,
 });
 
@@ -172,7 +178,7 @@ const SLinkWrapper = styled('div', {
 const SReview = styled('dl', {
   'gridArea': 'review',
   'display': 'grid',
-  'gridTemplateColumns': 'auto minmax(0, 1fr)',
+  'gridTemplateColumns': '56px minmax(0, 1fr)',
   'columnGap': spacing.s12,
   'rowGap': spacing.s4,
   ...typography.body1,
@@ -199,7 +205,10 @@ const SEditButtonWrapper = styled('div', {
   'gap': spacing.s8,
   'marginTop': spacing.s8,
   '& button': {
-    minWidth: '108px',
+    width: '108px',
+  },
+  '& button:first-child': {
+    width: '107px',
   },
 });
 
