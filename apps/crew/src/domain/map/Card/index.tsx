@@ -1,3 +1,4 @@
+import { getCategoryLabel } from '@api/map/constant';
 import { useDeleteMapMutation, useRecommendMapMutation } from '@api/map/mutation';
 import type { mapData } from '@api/map/type';
 import { useDisplay } from '@hook/useDisplay';
@@ -7,6 +8,8 @@ import { useDialog } from '@sopt-makers/ui';
 import router from 'next/router';
 import { useRef } from 'react';
 import { styled } from 'stitches.config';
+
+import { ampli } from '@/ampli';
 
 import LinkModalContent from '../Filter/Modal/LinkModalContent';
 import type { MapLinkKey } from '../Filter/Modal/type';
@@ -29,8 +32,13 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
   const { isMobileOS } = usePlatform();
 
   const selectedLinkRef = useRef<MapLinkKey | null>(null);
+  const soptmapCategory = mapData.mapTags.map(getCategoryLabel).join(',');
 
   const handleRecommendClick = (mapId: number) => {
+    ampli.clickSoptmapRecommend({
+      place_id: mapId,
+      soptmap_category: soptmapCategory,
+    });
     recommendMap(mapId);
   };
 
@@ -86,6 +94,12 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
   };
 
   const handleLinkModalOpen = () => {
+    ampli.clickSoptmapLink({
+      place_id: mapData.id,
+      soptmap_category: soptmapCategory,
+      link_type: 'place',
+    });
+
     const hasNaverLink = !!mapData.naverLink;
     const hasKakaoLink = !!mapData.kakaoLink;
 
@@ -114,6 +128,11 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
   };
 
   const handleReservationClick = () => {
+    ampli.clickSoptmapLink({
+      place_id: mapData.id,
+      soptmap_category: soptmapCategory,
+      link_type: 'booking',
+    });
     handleOpenUrl(mapData.reservationLink);
   };
 
