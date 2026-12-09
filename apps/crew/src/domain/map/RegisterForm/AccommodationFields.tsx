@@ -178,17 +178,21 @@ const NumberField = ({
 };
 
 const SGuestInput = styled('div', {
-  'width': '178.5px',
+  'display': 'grid',
+  'gridTemplateColumns': 'repeat(2, minmax(0, 1fr))',
+  'gap': spacing.s10,
+  'width': '367px',
   'maxWidth': '100%',
   'paddingBottom': '22px',
-  '@mobile': { width: '155px' },
+  '@mobile': { width: '320px' },
 });
 const SNumberRow = styled('div', {
-  display: 'flex',
-  gap: spacing.s10,
-  width: '367px',
-  maxWidth: '100%',
-  minWidth: 0,
+  'display': 'flex',
+  'gap': spacing.s10,
+  'width': '367px',
+  'maxWidth': '100%',
+  'minWidth': 0,
+  '@mobile': { width: '320px' },
 });
 const SUnit = styled('span', {
   ...typography.body1,

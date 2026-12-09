@@ -47,16 +47,26 @@ export const registerFormSchema: z.ZodType<RegisterFormValues> = z
     if (!values.reservationLink.trim()) addError('reservationLink', '예약 링크를 입력해 주세요.');
     else if (values.reservationLink.length > 1000) addError('reservationLink', '1,000자 이하로 입력해 주세요.');
     else if (!reservationUrlPattern.test(values.reservationLink.trim()))
-      addError('reservationLink', 'http:// 또는 https://로 시작하는 올바른 링크를 입력해 주세요.');
+      addError('reservationLink', '올바른 링크를 입력해주세요.');
 
     for (const name of ['capacity', 'nights'] as const) {
       const value = values[name];
       if (value !== '' && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 2_147_483_647)) {
-        addError(name, '1 이상 2,147,483,647 이하의 정수를 입력해 주세요.');
+        if (name === 'capacity') {
+          addError(
+            name,
+            Number(value) > 2_147_483_647 ? '입력한 인원이 너무 많아요.' : '1명 이상의 인원을 입력해주세요.',
+          );
+        } else {
+          addError(
+            name,
+            Number(value) > 2_147_483_647 ? '입력한 숙박 일수가 너무 많아요.' : '1박 이상의 숙박 일수를 입력해주세요.',
+          );
+        }
       }
     }
     if (values.totalPriceInManwon !== '' && parsePriceInput(values.totalPriceInManwon) === undefined) {
-      addError('totalPriceInManwon', '금액은 소수점 4자리까지, 안전하게 저장할 수 있는 범위로 입력해 주세요.');
+      addError('totalPriceInManwon', '올바른 금액을 입력해주세요.');
     }
     if (Boolean(values.nights) !== Boolean(values.totalPriceInManwon)) {
       addError(values.nights ? 'totalPriceInManwon' : 'nights', STAY_PAIR_ERROR);
