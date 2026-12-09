@@ -588,6 +588,60 @@ export interface ClickSettlementListTabProperties {
   user_id?: number;
 }
 
+export interface ClickSoptmapLinkProperties {
+  /**
+   * 클릭한 바로가기 종류. place = 장소 바로가기, booking = 예약 바로가기. Click-soptmapLink에만 전송
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Enum Values | place, booking |
+   */
+  link_type: 'place' | 'booking';
+  /**
+   * 솝맵 장소 목록의 고유 ID 값을 의미
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | number |
+   */
+  place_id: number;
+  /**
+   * 솝맵에서 유저가 선택한 카테고리 필터값을 의미
+   */
+  soptmap_category: string;
+  /**
+   * 유저 아이디값
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | integer |
+   */
+  user_id?: number;
+}
+
+export interface ClickSoptmapMarkerProperties {
+  /**
+   * 솝맵 장소 목록의 고유 ID 값을 의미
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | number |
+   */
+  place_id: number;
+  /**
+   * 솝맵에서 유저가 선택한 카테고리 필터값을 의미
+   */
+  soptmap_category: string;
+  /**
+   * 유저 아이디값
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | integer |
+   */
+  user_id?: number;
+}
+
 export interface ClickSoptmapPromotionCheckGiftProperties {
   /**
    * 솝맵 장소 목록의 고유 ID 값을 의미
@@ -654,6 +708,21 @@ export interface ClickSoptmapRecommendProperties {
    * | Type | number |
    */
   place_id: number;
+  /**
+   * 솝맵에서 유저가 선택한 카테고리 필터값을 의미
+   */
+  soptmap_category: string;
+}
+
+export interface ClickSoptmapRegisterProperties {
+  /**
+   * 유저 아이디값
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | integer |
+   */
+  user_id?: number;
 }
 
 export interface ClickViewMemberModalProperties {
@@ -890,6 +959,14 @@ export interface CompleteRegisterSettlementRoundProperties {
 
 export interface CompleteSoptmapRegistrationProperties {
   /**
+   * 유저의 활동 기수
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | number |
+   */
+  generation?: number;
+  /**
    * 솝맵 장소 목록의 고유 ID 값을 의미
    *
    * | Rule | Value |
@@ -897,6 +974,18 @@ export interface CompleteSoptmapRegistrationProperties {
    * | Type | number |
    */
   place_id: number;
+  /**
+   * 솝맵에서 유저가 선택한 카테고리 필터값을 의미
+   */
+  soptmap_category: string;
+  /**
+   * 유저 아이디값
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | integer |
+   */
+  user_id?: number;
 }
 
 export interface CompletedCommentPostingProperties {
@@ -1485,6 +1574,22 @@ export class ClickSettlementListTab implements BaseEvent {
   }
 }
 
+export class ClickSoptmapLink implements BaseEvent {
+  event_type = 'Click-soptmapLink';
+
+  constructor(public event_properties: ClickSoptmapLinkProperties) {
+    this.event_properties = event_properties;
+  }
+}
+
+export class ClickSoptmapMarker implements BaseEvent {
+  event_type = 'Click-soptmapMarker';
+
+  constructor(public event_properties: ClickSoptmapMarkerProperties) {
+    this.event_properties = event_properties;
+  }
+}
+
 export class ClickSoptmapPromotionCheckGift implements BaseEvent {
   event_type = 'Click-soptmapPromotionCheckGift';
 
@@ -1513,6 +1618,14 @@ export class ClickSoptmapRecommend implements BaseEvent {
   event_type = 'Click-soptmapRecommend';
 
   constructor(public event_properties: ClickSoptmapRecommendProperties) {
+    this.event_properties = event_properties;
+  }
+}
+
+export class ClickSoptmapRegister implements BaseEvent {
+  event_type = 'Click-soptmapRegister';
+
+  constructor(public event_properties?: ClickSoptmapRegisterProperties) {
     this.event_properties = event_properties;
   }
 }
@@ -2594,6 +2707,40 @@ export class Ampli {
   }
 
   /**
+   * Click-soptmapLink
+   *
+   * [View in Tracking Plan](https://data.amplitude.com/sopt-makers/sopt-makers-crew-prd/events/main/latest/Click-soptmapLink)
+   *
+   * 장소 카드의 \[장소 바로가기\] 또는 \[예약 바로가기\]를 클릭했을 때 발생
+   *
+   * @param properties The event's properties (e.g. link_type)
+   * @param options Amplitude event options.
+   */
+  clickSoptmapLink(
+    properties: ClickSoptmapLinkProperties,
+    options?: EventOptions,
+  ) {
+    return this.track(new ClickSoptmapLink(properties), options);
+  }
+
+  /**
+   * Click-soptmapMarker
+   *
+   * [View in Tracking Plan](https://data.amplitude.com/sopt-makers/sopt-makers-crew-prd/events/main/latest/Click-soptmapMarker)
+   *
+   * 지도 위 장소 마커를 클릭했을 때 발생
+   *
+   * @param properties The event's properties (e.g. place_id)
+   * @param options Amplitude event options.
+   */
+  clickSoptmapMarker(
+    properties: ClickSoptmapMarkerProperties,
+    options?: EventOptions,
+  ) {
+    return this.track(new ClickSoptmapMarker(properties), options);
+  }
+
+  /**
    * Click-soptmapPromotionCheckGift
    *
    * [View in Tracking Plan](https://data.amplitude.com/sopt-makers/sopt-makers-crew-prd/events/main/latest/Click-soptmapPromotionCheckGift)
@@ -2659,6 +2806,23 @@ export class Ampli {
     options?: EventOptions,
   ) {
     return this.track(new ClickSoptmapRecommend(properties), options);
+  }
+
+  /**
+   * Click-soptmapRegister
+   *
+   * [View in Tracking Plan](https://data.amplitude.com/sopt-makers/sopt-makers-crew-prd/events/main/latest/Click-soptmapRegister)
+   *
+   * 플로팅 \[+ 등록하기\] 버튼을 클릭했을 때 발생
+   *
+   * @param properties The event's properties (e.g. user_id)
+   * @param options Amplitude event options.
+   */
+  clickSoptmapRegister(
+    properties?: ClickSoptmapRegisterProperties,
+    options?: EventOptions,
+  ) {
+    return this.track(new ClickSoptmapRegister(properties), options);
   }
 
   /**
@@ -2787,7 +2951,7 @@ export class Ampli {
    *
    * 솝맵 내, ‘장소 등록하기’ 페이지에서 등록 완료 시 발생하는 이벤트
    *
-   * @param properties The event's properties (e.g. place_id)
+   * @param properties The event's properties (e.g. generation)
    * @param options Amplitude event options.
    */
   completeSoptmapRegistration(
