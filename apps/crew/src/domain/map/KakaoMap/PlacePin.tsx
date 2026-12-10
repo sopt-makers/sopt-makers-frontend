@@ -1,9 +1,11 @@
 import { getCategoryLabel } from '@api/map/constant';
+import { useUserProfileQueryOption } from '@api/user/query';
 import AccommodationPin from '@assets/svg/map-pin/accommodation.svg?rect';
 import CafePin from '@assets/svg/map-pin/cafe.svg?rect';
 import OtherPin from '@assets/svg/map-pin/other.svg?rect';
 import RestaurantPin from '@assets/svg/map-pin/restaurant.svg?rect';
 import { colors, spacing, typography } from '@sopt-mds/design-tokens';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { styled } from 'stitches.config';
@@ -34,6 +36,7 @@ export default function PlacePin({ map, place, isSelected, onSelect }: PlacePinP
   const [content] = useState(() => document.createElement('div'));
   const { id, placeName, latitude, longitude } = place;
   const Icon = PIN_ICONS[place.category];
+  const { data: user } = useQuery(useUserProfileQueryOption());
 
   useEffect(
     function attachPlaceOverlay() {
@@ -57,6 +60,7 @@ export default function PlacePin({ map, place, isSelected, onSelect }: PlacePinP
     ampli.clickSoptmapMarker({
       place_id: id,
       soptmap_category: getCategoryLabel(place.category),
+      user_id: user?.id,
     });
     onSelect(id);
   };

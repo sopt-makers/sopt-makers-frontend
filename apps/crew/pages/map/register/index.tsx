@@ -19,6 +19,7 @@ const MapRegisterPage = () => {
         ampli.completeSoptmapRegistration({
           place_id: id,
           soptmap_category: getCategoryLabel(values.category),
+          user_id: user?.id,
           generation: user?.generations[0],
         });
         await router.push('/map');

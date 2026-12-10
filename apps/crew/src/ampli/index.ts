@@ -712,9 +712,40 @@ export interface ClickSoptmapRecommendProperties {
    * 솝맵에서 유저가 선택한 카테고리 필터값을 의미
    */
   soptmap_category: string;
+  /**
+   * 유저 아이디값
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | integer |
+   */
+  user_id?: number;
 }
 
 export interface ClickSoptmapRegisterProperties {
+  /**
+   * 유저 아이디값
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | integer |
+   */
+  user_id?: number;
+}
+
+export interface ClickSoptRecommendProperties {
+  /**
+   * 솝맵 장소 목록의 고유 ID 값을 의미
+   *
+   * | Rule | Value |
+   * |---|---|
+   * | Type | number |
+   */
+  place_id: number;
+  /**
+   * 솝맵에서 유저가 선택한 카테고리 필터값을 의미
+   */
+  soptmap_category: string;
   /**
    * 유저 아이디값
    *
@@ -1626,6 +1657,14 @@ export class ClickSoptmapRegister implements BaseEvent {
   event_type = 'Click-soptmapRegister';
 
   constructor(public event_properties?: ClickSoptmapRegisterProperties) {
+    this.event_properties = event_properties;
+  }
+}
+
+export class ClickSoptRecommend implements BaseEvent {
+  event_type = 'Click-soptRecommend';
+
+  constructor(public event_properties: ClickSoptRecommendProperties) {
     this.event_properties = event_properties;
   }
 }
@@ -2823,6 +2862,23 @@ export class Ampli {
     options?: EventOptions,
   ) {
     return this.track(new ClickSoptmapRegister(properties), options);
+  }
+
+  /**
+   * Click-soptRecommend
+   *
+   * [View in Tracking Plan](https://data.amplitude.com/sopt-makers/sopt-makers-crew-prd/events/main/latest/Click-soptRecommend)
+   *
+   * 장소 카드의 \[나도 추천해요\]를 클릭했을 때 발생
+   *
+   * @param properties The event's properties (e.g. place_id)
+   * @param options Amplitude event options.
+   */
+  clickSoptRecommend(
+    properties: ClickSoptRecommendProperties,
+    options?: EventOptions,
+  ) {
+    return this.track(new ClickSoptRecommend(properties), options);
   }
 
   /**

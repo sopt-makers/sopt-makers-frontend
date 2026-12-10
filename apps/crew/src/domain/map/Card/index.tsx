@@ -1,10 +1,12 @@
 import { getCategoryLabel } from '@api/map/constant';
 import { useDeleteMapMutation, useRecommendMapMutation } from '@api/map/mutation';
 import type { mapData } from '@api/map/type';
+import { useUserProfileQueryOption } from '@api/user/query';
 import { useDisplay } from '@hook/useDisplay';
 import { usePlatform } from '@hook/usePlatform';
 import type { DialogOptionType } from '@sopt-makers/ui';
 import { useDialog } from '@sopt-makers/ui';
+import { useQuery } from '@tanstack/react-query';
 import router from 'next/router';
 import { useRef } from 'react';
 import { styled } from 'stitches.config';
@@ -30,6 +32,7 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
   const { mutate: deleteMap } = useDeleteMapMutation();
   const { mutate: recommendMap } = useRecommendMapMutation();
   const { isMobileOS } = usePlatform();
+  const { data: user } = useQuery(useUserProfileQueryOption());
 
   const selectedLinkRef = useRef<MapLinkKey | null>(null);
   const soptmapCategory = mapData.mapTags.map(getCategoryLabel).join(',');
@@ -38,6 +41,7 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
     ampli.clickSoptmapRecommend({
       place_id: mapId,
       soptmap_category: soptmapCategory,
+      user_id: user?.id,
     });
     recommendMap(mapId);
   };
@@ -98,6 +102,7 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
       place_id: mapData.id,
       soptmap_category: soptmapCategory,
       link_type: 'place',
+      user_id: user?.id,
     });
 
     const hasNaverLink = !!mapData.naverLink;
@@ -132,6 +137,7 @@ const MapCard = ({ mapData, selected, onSelect }: MapCardProps) => {
       place_id: mapData.id,
       soptmap_category: soptmapCategory,
       link_type: 'booking',
+      user_id: user?.id,
     });
     handleOpenUrl(mapData.reservationLink);
   };
