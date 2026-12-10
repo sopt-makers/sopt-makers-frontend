@@ -50,7 +50,7 @@ const FloatingButtonModal = ({ isActive, onClose }: FloatingButtonModalProps) =>
   };
 
   const handleMapRegisterButtonClick = () => {
-    ampli.clickSoptmapRegister();
+    ampli.clickSoptmapRegister({ user_id: me?.id });
     router.push('/map/register');
   };
 
