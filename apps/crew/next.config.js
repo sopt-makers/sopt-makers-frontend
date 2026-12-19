@@ -8,7 +8,7 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  transpilePackages: ['@sopt/ui', '@sopt/constant'],
+  transpilePackages: ['@sopt/api', '@sopt/ui', '@sopt/constant'],
   webpack: (config) => {
     config.module.rules.push({
       test: /\.svg$/,

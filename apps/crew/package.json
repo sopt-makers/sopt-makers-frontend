@@ -31,6 +31,7 @@
     "@sopt-mds/design-tokens": "^1.0.7",
     "@sopt-mds/icons": "^0.1.0",
     "@sopt-mds/ui": "^1.10.0",
+    "@sopt/api": "workspace:*",
     "@sopt/constant": "workspace:*",
     "@sopt/ui": "workspace:*",
     "@stitches/react": "^1.2.8",

@@ -6231,6 +6231,14 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sopt/api@workspace:*, @sopt/api@workspace:packages/api":
+  version: 0.0.0-use.local
+  resolution: "@sopt/api@workspace:packages/api"
+  dependencies:
+    "@sopt-makers/eslint-config": "workspace:^"
+  languageName: unknown
+  linkType: soft
+
 "@sopt/constant@workspace:*, @sopt/constant@workspace:packages/constant":
   version: 0.0.0-use.local
   resolution: "@sopt/constant@workspace:packages/constant"
@@ -11486,6 +11494,7 @@ __metadata:
     "@sopt-mds/design-tokens": "npm:^1.0.7"
     "@sopt-mds/icons": "npm:^0.1.0"
     "@sopt-mds/ui": "npm:^1.10.0"
+    "@sopt/api": "workspace:*"
     "@sopt/constant": "workspace:*"
     "@sopt/ui": "workspace:*"
     "@stitches/react": "npm:^1.2.8"
@@ -19356,6 +19365,7 @@ __metadata:
     "@sopt-mds/design-tokens": "npm:^1.0.7"
     "@sopt-mds/icons": "npm:^0.2.0"
     "@sopt-mds/ui": "npm:^1.10.0"
+    "@sopt/api": "workspace:*"
     "@sopt/constant": "workspace:*"
     "@sopt/ui": "workspace:*"
     "@storybook/addon-actions": "npm:^7.6.20"
