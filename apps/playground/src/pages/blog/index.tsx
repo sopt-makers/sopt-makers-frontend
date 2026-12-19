@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { getServerErrorMessage } from '@sopt/api';
 import { playgroundLink } from '@sopt/constant';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
@@ -44,6 +45,11 @@ const BlogPage: FC = () => {
       const parsed = z.object({ code: z.string() }).safeParse(error.data);
       if (parsed.success) {
         return parsed.data.code;
+      }
+
+      const serverMessage = getServerErrorMessage(error.data);
+      if (serverMessage) {
+        return serverMessage;
       }
     }
 

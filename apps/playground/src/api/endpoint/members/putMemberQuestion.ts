@@ -3,10 +3,6 @@ import { z } from 'zod';
 
 import { createEndpoint } from '@/api/createEndpoint';
 
-const putMemberQuestionResponseScheme = z.object({
-  success: z.boolean(),
-});
-
 interface PutMemberQuestionRequest {
   questionId: number;
   content: string;
@@ -22,7 +18,7 @@ export const putMemberQuestion = createEndpoint({
       isAnonymous,
     },
   }),
-  serverResponseScheme: putMemberQuestionResponseScheme,
+  serverResponseScheme: z.unknown(),
 });
 
 export const usePutMemberQuestion = () => {

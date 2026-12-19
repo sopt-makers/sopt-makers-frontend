@@ -23,6 +23,8 @@ await httpClient.request<void>(`api/v1/sopmodam/rounds/${roundId}/vote`, {
 - base URL에 `/v2` 같은 경로가 있으면 `reviews`와 `/reviews` 모두 해당 경로 뒤에 이어 붙입니다. 같은 origin의 절대 URL은 지정된 주소 그대로 사용합니다.
 - JSON 요청은 `json`, FormData 등의 요청은 `body`를 사용합니다. FormData의 Content-Type은 브라우저가 설정하도록 둡니다.
 - 기본 `Accept`는 기존 Axios와 같은 `*/*`입니다. 필요하면 클라이언트나 요청의 `headers`에서 변경합니다.
+- `httpClient`와 `crewHttpClient`는 통합 백엔드의 `{ success, message, data }`에서 `data`만 반환합니다. 엔드포인트의 타입과 Zod 스키마는 `data` 기준으로 작성합니다. 감싸지 않은 응답은 그대로 반환하고, 2xx인데 `success`가 `false`이면 `ApiError`를 던집니다.
+- `authHttpClient`, `adminHttpClient`, `operationHttpClient`는 본문 전체를 반환합니다.
 - JSON 응답은 파싱한 본문을, JSON이 아닌 응답은 문자열을 반환합니다. 빈 본문과 204 응답은 `undefined`이므로 해당 호출의 반환 타입에 반영합니다.
 - 제네릭은 타입 선언입니다. 실제 응답의 Zod 검증과 도메인별 변환은 엔드포인트에서 담당합니다.
 - 기본 타임아웃은 기존 Axios와 동일하게 제한하지 않습니다. 필요한 요청에 `timeout`을 밀리초로 지정할 수 있습니다.
