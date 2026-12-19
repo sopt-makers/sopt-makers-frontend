@@ -28,6 +28,7 @@ import FeedCommentInput from '@shared/feed/FeedCommentInput/FeedCommentInput';
 import FeedCommentLikeSection from '@shared/feed/FeedCommentLikeSection/FeedCommentLikeSection';
 import FeedPostViewer from '@shared/feed/FeedPostViewer/FeedPostViewer';
 import { MentionContext } from '@shared/feed/Mention/MentionContext';
+import { getServerErrorMessage } from '@sopt/api';
 import { useToast } from '@sopt-makers/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
@@ -111,11 +112,12 @@ export default function PostPage() {
         });
       },
       onError: (error) => {
-        const axiosError = error as AxiosError<{ errorCode: string }>;
+        const axiosError = error as AxiosError;
         overlay.close();
         open({
           icon: 'error',
-          content: axiosError?.response?.data?.errorCode as string,
+          content:
+            getServerErrorMessage(axiosError.response?.data) ?? '요청에 실패했습니다. 잠시 후 다시 시도해주세요.',
         });
       },
     });
@@ -139,10 +141,11 @@ export default function PostPage() {
         });
         overlay.close();
       } catch (error) {
-        const axiosError = error as AxiosError<{ errorCode: string }>;
+        const axiosError = error as AxiosError;
         open({
           icon: 'error',
-          content: axiosError?.response?.data?.errorCode as string,
+          content:
+            getServerErrorMessage(axiosError.response?.data) ?? '요청에 실패했습니다. 잠시 후 다시 시도해주세요.',
         });
         overlay.close();
         return;

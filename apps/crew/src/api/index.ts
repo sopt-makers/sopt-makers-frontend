@@ -1,5 +1,7 @@
 import { isProduction } from '@constant/environment';
-import axios from 'axios';
+import { unwrapBaseResponse } from '@sopt/api';
+import type { AxiosResponse } from 'axios';
+import axios, { AxiosError } from 'axios';
 import { computed } from 'nanostores';
 import createClient from 'openapi-fetch';
 
@@ -58,14 +60,16 @@ export const apiV2 = computed(authToken, (currentToken) =>
   }),
 );
 
+const unwrapResponse = (response: AxiosResponse<unknown>) => {
+  response.data = unwrapBaseResponse(
+    response.data,
+    (message) => new AxiosError(message, AxiosError.ERR_BAD_RESPONSE, response.config, response.request, response),
+  );
+  return response;
+};
+
 api.interceptors.request.use(checkToken);
 
-api.interceptors.response.use(
-  (res) => res,
-  async (err) => refreshToken(err, api),
-);
+api.interceptors.response.use(unwrapResponse, async (err) => refreshToken(err, api));
 
-baseApi.interceptors.response.use(
-  (res) => res,
-  async (err) => refreshToken(err, baseApi),
-);
+baseApi.interceptors.response.use(unwrapResponse, async (err) => refreshToken(err, baseApi));
