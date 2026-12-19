@@ -75,8 +75,6 @@ const FeedPanel = ({ isMember }: FeedPanelProps) => {
   };
 
   const isEmpty = !postsData?.pages[0];
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   const postCount = postsData?.total;
   const formattedPostCount = postCount && postCount > POST_MAX_COUNT ? `${POST_MAX_COUNT}+` : postCount;
 
@@ -143,8 +141,6 @@ const FeedPanel = ({ isMember }: FeedPanelProps) => {
         ) : (
           <Link href={`/post?id=${post.id}`} key={post.id}>
             <FeedItem
-              /* eslint-disable-next-line @typescript-eslint/ban-ts-comment */
-              /* @ts-ignore */
               post={post}
               LikeButton={
                 <LikeButton isLiked={post.isLiked} likeCount={post.likeCount} onClickLike={handleLikeClick(post.id)} />
