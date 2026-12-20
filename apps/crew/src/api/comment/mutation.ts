@@ -2,7 +2,6 @@ import { deleteComment, postComment, postCommentLike, postCommentReport, putComm
 import CommentQueryKey from '@api/comment/CommentQueryKey';
 import type { GetCommentListResponse, PostCommentListRequest } from '@api/comment/type';
 import { useToast } from '@sopt-makers/ui';
-import type { InfiniteData } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { produce } from 'immer';
 import { useRouter } from 'next/router';
@@ -36,24 +35,19 @@ export function usePostCommentLikeMutation() {
 
       const previousComments = queryClient.getQueryData(CommentQueryKey.list(Number(query.id)));
 
-      type Comments = GetCommentListResponse['comments'];
-      queryClient.setQueryData<InfiniteData<{ comments: Comments }>>(
-        CommentQueryKey.list(Number(query.id)),
-        (oldData) => {
-          const newData = produce(oldData, (draft) => {
-            //todo: pages 제거 작업 필요
-            draft?.pages?.forEach((page) => {
-              page.comments.forEach((comment) => {
-                if (comment.id === commentId) {
-                  comment.isLiked = !comment.isLiked;
-                  comment.likeCount = comment.isLiked ? comment.likeCount + 1 : comment.likeCount - 1;
-                }
-              });
-            });
-          });
-          return newData;
-        },
-      );
+      queryClient.setQueryData<GetCommentListResponse>(CommentQueryKey.list(Number(query.id)), (oldData) => {
+        const newData = produce(oldData, (draft) => {
+          const comment = draft?.comments
+            .flatMap((comment) => [comment, ...comment.replies])
+            .find((comment) => comment.id === commentId);
+
+          if (comment) {
+            comment.isLiked = !comment.isLiked;
+            comment.likeCount = comment.isLiked ? comment.likeCount + 1 : comment.likeCount - 1;
+          }
+        });
+        return newData;
+      });
       return { previousComments };
     },
     onError: (_, __, context) => {
