@@ -11,6 +11,7 @@ import { useScrollRestorationAfterLoading } from '@hook/useScrollRestoration';
 import ContentBlocker from '@shared/blocker/ContentBlocker';
 import FeedActionsContainer from '@shared/feed/FeedActionsContainer';
 import FeedCreateModal from '@shared/feed/Modal/FeedCreateModal';
+import { getServerErrorMessage } from '@sopt/api';
 import { useToast } from '@sopt-makers/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
@@ -64,11 +65,12 @@ const FeedPanel = ({ isMember }: FeedPanelProps) => {
         });
       },
       onError: (error) => {
-        const axiosError = error as AxiosError<{ errorCode: string }>;
+        const axiosError = error as AxiosError;
         feedCreateOverlay.close();
         open({
           icon: 'error',
-          content: axiosError?.response?.data?.errorCode as string,
+          content:
+            getServerErrorMessage(axiosError.response?.data) ?? '요청에 실패했습니다. 잠시 후 다시 시도해주세요.',
         });
       },
     });
@@ -115,10 +117,11 @@ const FeedPanel = ({ isMember }: FeedPanelProps) => {
         });
         callback();
       } catch (error) {
-        const axiosError = error as AxiosError<{ errorCode: string }>;
+        const axiosError = error as AxiosError;
         open({
           icon: 'error',
-          content: axiosError?.response?.data?.errorCode as string,
+          content:
+            getServerErrorMessage(axiosError.response?.data) ?? '요청에 실패했습니다. 잠시 후 다시 시도해주세요.',
         });
         callback();
         return;

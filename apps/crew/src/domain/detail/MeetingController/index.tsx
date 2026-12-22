@@ -23,11 +23,11 @@ import { useDisplay } from '@hook/useDisplay';
 import useIsomorphicLayoutEffect from '@hook/useIsomorphicLayoutEffect';
 import useModal from '@hook/useModal';
 import DefaultModal from '@shared/modal/DefaultModal';
+import { getServerErrorMessage } from '@sopt/api';
 import { playgroundLink } from '@sopt/constant';
 import { fontsObject } from '@sopt-makers/fonts';
 import { useDialog } from '@sopt-makers/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AxiosResponse } from 'axios';
 import { AxiosError } from 'axios';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -252,8 +252,9 @@ const MeetingController = ({ detailData }: DetailHeaderProps) => {
           await queryClient.refetchQueries({
             queryKey: MeetingQueryKey.detail(meetingId),
           });
-          const errorResponse = error.response as AxiosResponse;
-          alert(errorResponse.data.errorCode);
+          alert(
+            getServerErrorMessage(error.response?.data) ?? '신청을 취소하지 못했습니다. 잠시 후 다시 시도해주세요.',
+          );
           setIsSubmitting(false);
         }
       },

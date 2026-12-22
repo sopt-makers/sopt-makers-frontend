@@ -18,4 +18,13 @@ const customJestConfig: Config = {
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-export default createJestConfig(customJestConfig);
+export default async () => {
+  const config = await createJestConfig(customJestConfig)();
+  return {
+    ...config,
+    // ky는 ESM만 배포하므로 테스트에서 변환합니다. next/jest는 ignore 패턴을 덧붙이기만 해서 결과를 직접 바꿉니다.
+    transformIgnorePatterns: config.transformIgnorePatterns?.map((pattern) =>
+      pattern.startsWith('/node_modules/') ? pattern.replace('/node_modules/', '/node_modules/(?!ky/)') : pattern,
+    ),
+  };
+};
