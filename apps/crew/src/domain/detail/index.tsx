@@ -11,7 +11,7 @@ import { Fragment, useState } from 'react';
 import { styled } from 'stitches.config';
 
 type CommonDetailProps = {
-  detailData: GetMeeting['response'] | GetFlash['response'];
+  detailData: GetMeeting['response'] | GetFlash['response'] | undefined;
 };
 
 const enum SelectedTab {
@@ -37,7 +37,7 @@ const CommonDetail = ({ detailData }: CommonDetailProps) => {
   return (
     <>
       <SDetailPage>
-        <Carousel imageList={detailData?.imageURL} />
+        <Carousel imageList={detailData.imageURL} />
         <MeetingController key={detailData.id} detailData={detailData} />
         <Tab.Group selectedIndex={selectedIndex} onChange={(index) => setSelectedIndex(index)}>
           <STabList>
@@ -53,7 +53,7 @@ const CommonDetail = ({ detailData }: CommonDetailProps) => {
               <InformationPanel detailData={detailData} />
             </Tab.Panel>
             <Tab.Panel>
-              <FeedPanel isMember={detailData?.approved || detailData?.host} />
+              <FeedPanel isMember={detailData.approved || detailData.host} />
             </Tab.Panel>
           </Tab.Panels>
         </Tab.Group>

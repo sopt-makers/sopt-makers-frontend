@@ -292,9 +292,6 @@ export default function PostPage() {
                     ) : (
                       <Link key={post.id} href={`/post?id=${post.id}`}>
                         <FeedItem
-                          /* TODO: FeedItem 인터페이스 안 맞는거 맞춰주기. 내부에서 query params 의존하는 부분 수정하기. */
-                          /* eslint-disable-next-line @typescript-eslint/ban-ts-comment */
-                          /* @ts-ignore */
                           post={post}
                           meetingId={meetingId}
                           LikeButton={
@@ -336,9 +333,6 @@ export default function PostPage() {
                     ) : (
                       <Link key={post.id} href={`/post?id=${post.id}`}>
                         <FeedItem
-                          /* TODO: FeedItem 인터페이스 안 맞는거 맞춰주기. 내부에서 query params 의존하는 부분 수정하기. */
-                          /* eslint-disable-next-line @typescript-eslint/ban-ts-comment */
-                          /* @ts-ignore */
                           post={post}
                           meetingId={meetingId}
                           HeaderSection={<MeetingInfo meetingInfo={post.meeting} />}

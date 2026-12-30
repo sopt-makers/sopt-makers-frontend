@@ -1,4 +1,3 @@
-import type { MeetingData } from '@api/meeting/type';
 import { useUserApplicationQueryOption } from '@api/user/query';
 import { useScrollRestorationAfterLoading } from '@hook/useScrollRestoration';
 import { Suspense } from '@suspensive/react';
@@ -23,8 +22,7 @@ function MeetingListOfApplied() {
           {applyData?.apply.map((applyData) => (
             <Card
               key={applyData.id}
-              // TODO: mine meetingData 에 welcomeMessageTypes, meetingKeywordTypes가 현재 없지만, 곧 서버에서 내려줄 예정
-              meetingData={applyData.meeting as unknown as MeetingData}
+              meetingData={applyData.meeting}
               mobileType='card'
               bottom={<Status status={applyData.status} />}
             />

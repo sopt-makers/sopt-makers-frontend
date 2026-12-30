@@ -1,4 +1,3 @@
-import type { MeetingData } from '@api/meeting/type';
 import { useUserMeetingListQueryOption } from '@api/user/query';
 import { useScrollRestorationAfterLoading } from '@hook/useScrollRestoration';
 import { Suspense } from '@suspensive/react';
@@ -23,8 +22,7 @@ function MeetingListOfMine() {
           {mineData?.meetings.map((meetingData) => (
             <Card
               key={meetingData.id}
-              // TODO: mine meetingData 에 welcomeMessageTypes, meetingKeywordTypes 가 현재 없지만, 곧 서버에서 내려줄 예정
-              meetingData={meetingData as unknown as MeetingData}
+              meetingData={meetingData}
               mobileType='card'
               bottom={
                 meetingData?.isCoLeader ? (
