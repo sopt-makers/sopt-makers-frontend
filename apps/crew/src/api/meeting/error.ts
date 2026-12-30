@@ -1,12 +1,12 @@
+import { getServerErrorMessage } from '@sopt/api';
 import { isAxiosError } from 'axios';
 
 export const getMeetingApplicationErrorMessage = (error: unknown) => {
   const fallbackMessage = '신청을 완료하지 못했어요. 잠시 후 다시 시도해주세요.';
-  if (!isAxiosError<{ errorCode?: string }>(error)) return fallbackMessage;
+  if (!isAxiosError(error)) return fallbackMessage;
 
   const status = error.response?.status;
-  const message = error.response?.data?.errorCode;
-  const serverMessage = typeof message === 'string' && message ? message : undefined;
+  const serverMessage = getServerErrorMessage(error.response?.data);
 
   switch (status) {
     case 403:

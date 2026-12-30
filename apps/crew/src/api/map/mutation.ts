@@ -1,4 +1,5 @@
 import type { RegisterFormValues } from '@domain/map/RegisterForm/values';
+import { getServerErrorMessage } from '@sopt/api';
 import { useToast } from '@sopt-makers/ui';
 import type { InfiniteData } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -12,9 +13,12 @@ import type { GetMapList } from './type';
 import { visitMapCache } from './util';
 
 const getMapSaveErrorMessage = (error: unknown) => {
-  if (isAxiosError<{ errorCode?: string }>(error)) {
+  if (isAxiosError(error)) {
     const status = error.response?.status;
-    if (status === 400 && error.response?.data?.errorCode) return error.response.data.errorCode;
+    const serverMessage = getServerErrorMessage(error.response?.data);
+    // 통합 서버는 2xx에 success: false를 보낼 수 있어 상태 코드와 관계없이 서버 문구를 씁니다.
+    const isRejectedBody = status === 400 || (status !== undefined && status < 300);
+    if (isRejectedBody && serverMessage) return serverMessage;
     if (status === 401) return '로그인이 필요합니다. 다시 로그인해주세요.';
     if (status === 403) return '장소를 저장할 권한이 없습니다.';
     if (status === 404) return '장소를 찾을 수 없습니다.';

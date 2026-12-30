@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { getServerErrorMessage } from '@sopt/api';
 import { colors } from '@sopt-makers/colors';
 import { useQueryClient } from '@tanstack/react-query';
 import PaperAirplaneIcon from 'public/icons/icon-paper-airplane.svg';
@@ -76,17 +77,19 @@ export default function WordchainChatting({ className }: WordchainChattingProps)
       });
     },
     onError: (error) => {
-      if (typeof error.data !== 'string') {
+      // 구 서버는 '예외 이름 : 문구' 문자열을 보냅니다. 통합 서버 전환이 안정되면 이 분기를 제거합니다.
+      const isLegacyError = typeof error.data === 'string';
+      const message = isLegacyError ? error.data.split(' : ').slice(1).join(' : ') : getServerErrorMessage(error.data);
+      if (!isLegacyError && !message) {
         return;
       }
       queryClient.invalidateQueries({
         queryKey: [wordChainQueryKey.getRecentWordchain],
       });
-      const split = error.data.split(' : ');
-      if (split.length !== 2) {
+      if (!message) {
         return;
       }
-      setError({ isError: true, errorMessage: split[1] });
+      setError({ isError: true, errorMessage: message });
       const timer = setTimeout(() => {
         setError((prev) => ({ ...prev, isError: false }));
         clearTimeout(timer);

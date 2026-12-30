@@ -45,8 +45,8 @@ const tokens = createTokenRefresh({
 
 const auth = { tokens, prepareTokenRefresh };
 
-export const httpClient = createHttpClient({ baseUrl: API_URL, auth });
-export const crewHttpClient = createHttpClient({ baseUrl: CREW_API_URL, auth });
+export const httpClient = createHttpClient({ baseUrl: API_URL, auth, unwrapResponse: true });
+export const crewHttpClient = createHttpClient({ baseUrl: CREW_API_URL, auth, unwrapResponse: true });
 export const adminHttpClient = createHttpClient({ baseUrl: ADMIN_API_URL, headers: { 'api-key': ADMIN_API_KEY } });
 export const operationHttpClient = createHttpClient({
   baseUrl: OPERATION_API_URL,

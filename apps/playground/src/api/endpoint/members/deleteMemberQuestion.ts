@@ -11,9 +11,7 @@ export const deleteMemberQuestion = createEndpoint({
     method: 'DELETE',
     url: `api/v1/members/questions/${questionId}`,
   }),
-  serverResponseScheme: z.object({
-    success: z.boolean(),
-  }),
+  serverResponseScheme: z.unknown(),
 });
 
 export const useDeleteMemberQuestion = () => {
@@ -35,9 +33,7 @@ export const deleteMemberQuestionAnswer = createEndpoint({
     method: 'DELETE',
     url: `api/v1/members/answers/${answerId}`,
   }),
-  serverResponseScheme: z.object({
-    success: z.boolean(),
-  }),
+  serverResponseScheme: z.unknown(),
 });
 
 export const useDeleteMemberQuestionAnswer = () => {

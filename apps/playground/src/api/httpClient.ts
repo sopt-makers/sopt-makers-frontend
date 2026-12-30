@@ -1,3 +1,4 @@
+import { unwrapBaseResponse } from '@sopt/api';
 import ky, { isHTTPError, isNetworkError, isTimeoutError } from 'ky';
 
 import { ApiError } from '@/api/apiError';
@@ -24,6 +25,8 @@ type HttpClientOptions = {
   headers?: HeadersInit;
   credentials?: RequestCredentials;
   auth?: AuthPolicy;
+  /** 응답이 `{ success, message, data }`이면 `data`만 반환합니다. */
+  unwrapResponse?: boolean;
 };
 
 const resolveRequestUrl = (path: string, base: URL) => {
@@ -59,7 +62,13 @@ const toApiError = (error: unknown, authRetryAttempted = false, signal?: AbortSi
   return new ApiError(error instanceof Error ? error.message : '요청에 실패했습니다.', { kind: 'unknown' });
 };
 
-export const createHttpClient = ({ baseUrl, headers, credentials = 'same-origin', auth }: HttpClientOptions) => {
+export const createHttpClient = ({
+  baseUrl,
+  headers,
+  credentials = 'same-origin',
+  auth,
+  unwrapResponse = false,
+}: HttpClientOptions) => {
   const base = new URL(baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`);
   const defaultHeaders = new Headers(headers);
   if (!defaultHeaders.has('Accept')) defaultHeaders.set('Accept', '*/*');
@@ -102,8 +111,14 @@ export const createHttpClient = ({ baseUrl, headers, credentials = 'same-origin'
   ): Promise<ResponseData> => {
     try {
       const url = resolveRequestUrl(path, base);
-      const text = await client(url, options).text();
-      return parseResponseBody(text) as ResponseData;
+      const response = await client(url, options);
+      const body = parseResponseBody(await response.text());
+      if (!unwrapResponse) return body as ResponseData;
+
+      return unwrapBaseResponse(
+        body,
+        (message) => new ApiError(message, { kind: 'http', status: response.status, data: body }),
+      ) as ResponseData;
     } catch (error) {
       throw toApiError(error, false, options.signal);
     }

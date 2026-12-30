@@ -13,9 +13,7 @@ export const postQuestionReaction = createEndpoint({
     method: 'POST',
     url: `/api/v1/members/questions/${answerId}/reactions`,
   }),
-  serverResponseScheme: z.object({
-    success: z.boolean(),
-  }),
+  serverResponseScheme: z.unknown(),
 });
 
 export const usePostQuestionReaction = () => {
