@@ -87,7 +87,7 @@ export const postEventApplication = async ({
   turnstileToken,
 }: MeetingApplicationVariables): Promise<PostMeetingApplication['response']> => {
   return (
-    await api.post<PostMeetingApplication['response']>(`/meeting/v2/apply/undefined`, body, {
+    await api.post<PostMeetingApplication['response']>(`/meeting/v2/event/apply`, body, {
       headers: { [TURNSTILE_TOKEN_HEADER]: turnstileToken },
     })
   ).data;
